@@ -113,7 +113,7 @@ function register_notas_finales_routes(): void
 
     $st = $pdo->prepare("
       SELECT e.id AS enrollment_id, e.course_student_id AS course_id_seq, e.status,
-             p.last_name AS apellido, p.first_name AS nombre,
+             p.last_name AS apellido, p.first_name AS nombre, p.legajo,
              g.number AS group_no, e.group_id, e.observaciones
       FROM enrollments e
       JOIN people p ON p.id=e.person_id

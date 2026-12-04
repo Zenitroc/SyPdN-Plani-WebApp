@@ -9,6 +9,7 @@ import { api } from '../lib/api';
 import { downloadCsv, matches, percent, plural, slug } from '../lib/format';
 import { invalidate, useApi } from '../lib/query';
 import { useSavedFlash } from '../lib/useSavedFlash';
+import { downloadXlsx } from '../lib/xlsx';
 import { PartialStatus, type PartialRow } from './PartialsPage';
 
 type Row = PartialRow & {
@@ -83,10 +84,23 @@ export default function FinalsPage() {
     rows.map(row => [row.course_id_seq, row.apellido, row.nombre, row.group_no, ...owed(row).map(topics => topics.join(' ') || 'AP'), percent(row.tps_1c), percent(row.tps_2c),
       row.final_deserto ? conditionLabel(ABSENT) : row.final_grade, conditionLabel(conditionOf(row)), Number(row.siu_loaded) ? 'Sí' : 'No', row.observaciones]));
 
+  /** Planilla para cargar en la plataforma: solo legajo y nota final numérica. */
+  const exportXlsx = (rows: Row[]) => downloadXlsx(`notas-finales-${slug(course!.name)}`, ['Legajo', 'Nota final'],
+    rows.filter(row => row.final_grade != null && !Number(row.final_deserto))
+      .map(row => {
+        const legajo = (row.legajo ?? '').trim();
+        return [/^[1-9]\d*$/.test(legajo) ? Number(legajo) : legajo, Number(row.final_grade)];
+      }), 'Notas finales');
+
   return (
     <>
       <PageHeader eyebrow={course!.name} title="Calificación final" description="Cierre de cursada: estado de parciales y TPs, nota final, condición y carga en SIU."
-        actions={query.data && <Button variant="secondary" icon="download" onClick={() => exportCsv(query.data!.students)}>Exportar a Excel (CSV)</Button>} />
+        actions={query.data && (
+          <>
+            <Button variant="secondary" icon="download" onClick={() => exportXlsx(query.data!.students)}>Descargar notas (Excel)</Button>
+            <Button variant="secondary" icon="download" onClick={() => exportCsv(query.data!.students)}>Exportar a Excel (CSV)</Button>
+          </>
+        )} />
 
       <div className="toolbar">
         <SearchInput value={search} onChange={setSearch} placeholder="Buscar por apellido o nombre…" />
