@@ -84,13 +84,10 @@ export default function FinalsPage() {
     rows.map(row => [row.course_id_seq, row.apellido, row.nombre, row.group_no, ...owed(row).map(topics => topics.join(' ') || 'AP'), percent(row.tps_1c), percent(row.tps_2c),
       row.final_deserto ? conditionLabel(ABSENT) : row.final_grade, conditionLabel(conditionOf(row)), Number(row.siu_loaded) ? 'Sí' : 'No', row.observaciones]));
 
-  /** Planilla para cargar en la plataforma: solo legajo y nota final numérica. */
-  const exportXlsx = (rows: Row[]) => downloadXlsx(`notas-finales-${slug(course!.name)}`, ['Legajo', 'Nota final'],
+  /** Planilla para cargar en la plataforma: una sola columna, "<legajo>: <nota>", sin encabezado. */
+  const exportXlsx = (rows: Row[]) => downloadXlsx(`notas-finales-${slug(course!.name)}`,
     rows.filter(row => row.final_grade != null && !Number(row.final_deserto))
-      .map(row => {
-        const legajo = (row.legajo ?? '').trim();
-        return [/^[1-9]\d*$/.test(legajo) ? Number(legajo) : legajo, Number(row.final_grade)];
-      }), 'Notas finales');
+      .map(row => [`${(row.legajo ?? '').trim()}: ${Number(row.final_grade)}`]), 'Notas finales');
 
   return (
     <>

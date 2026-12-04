@@ -96,7 +96,7 @@ function sheetXml(rows: Cell[][]): string {
 }
 
 /** Arma un .xlsx de una hoja. Exportado aparte para poder probarlo sin navegador. */
-export function buildXlsx(headers: string[], rows: Cell[][], sheetName = 'Hoja1'): Uint8Array<ArrayBuffer> {
+export function buildXlsx(rows: Cell[][], sheetName = 'Hoja1'): Uint8Array<ArrayBuffer> {
   const ns = 'http://schemas.openxmlformats.org';
   const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   return zip([
@@ -105,13 +105,13 @@ export function buildXlsx(headers: string[], rows: Cell[][], sheetName = 'Hoja1'
     { name: 'xl/workbook.xml', content: `${head}<workbook xmlns="${ns}/spreadsheetml/2006/main" xmlns:r="${ns}/officeDocument/2006/relationships"><sheets><sheet name="${escapeXml(sheetName.slice(0, 31))}" sheetId="1" r:id="rId1"/></sheets></workbook>` },
     { name: 'xl/_rels/workbook.xml.rels', content: `${head}<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${ns}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${ns}/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
     { name: 'xl/styles.xml', content: `${head}<styleSheet xmlns="${ns}/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
-    { name: 'xl/worksheets/sheet1.xml', content: sheetXml([headers, ...rows]) },
+    { name: 'xl/worksheets/sheet1.xml', content: sheetXml(rows) },
   ]);
 }
 
-/** Descarga una tabla como archivo Excel (.xlsx). */
-export function downloadXlsx(filename: string, headers: string[], rows: Cell[][], sheetName?: string): void {
-  const blob = new Blob([buildXlsx(headers, rows, sheetName)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+/** Descarga filas (encabezado incluido, si lo hay) como archivo Excel (.xlsx). */
+export function downloadXlsx(filename: string, rows: Cell[][], sheetName?: string): void {
+  const blob = new Blob([buildXlsx(rows, sheetName)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
