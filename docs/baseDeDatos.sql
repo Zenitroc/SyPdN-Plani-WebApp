@@ -349,7 +349,8 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 -- Roles: si existen, actualiza description; si hay más roles, los deja
 INSERT INTO `roles` (`code`,`description`) VALUES
   ('GURU','Administrador funcional total'),
-  ('SENIOR','Operaciones avanzadas'),
+  ('SENIOR','Acceso total en sus cursos, sin administración de usuarios ni cursos'),
+  ('SEMISENIOR','Carga y edición del curso, sin calificación final'),
   ('AYUDANTE','Operaciones acotadas')
 ON DUPLICATE KEY UPDATE
   `description` = VALUES(`description`);

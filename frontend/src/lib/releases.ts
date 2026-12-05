@@ -1,0 +1,60 @@
+// Notas de versión que se anuncian en Novedades y, al iniciar sesión, en un aviso emergente.
+// Para anunciar otra versión: agregarla al principio de RELEASES con su fecha de vencimiento del aviso.
+
+export type ReleaseItem = { icon: string; title: string; text: string };
+
+export type Release = {
+  id: string;
+  title: string;
+  summary: string;
+  /** Fecha de publicación (AAAA-MM-DD). */
+  date: string;
+  /** El aviso al iniciar sesión deja de aparecer desde este día (AAAA-MM-DD, hora local). */
+  popupUntil: string;
+  items: ReleaseItem[];
+};
+
+export const RELEASES: Release[] = [
+  {
+    id: '2026-12-roles',
+    title: 'Actualización de diciembre',
+    summary: 'Nuevo rol SemiSenior, Senior con más alcance en sus cursos, notas de parciales más justas y un nuevo formato para cargar en el SIU.',
+    date: '2026-12-05',
+    popupUntil: '2027-01-01',
+    items: [
+      { icon: 'users', title: 'Nuevo rol: SemiSenior', text: 'Carga y edita todo el curso (estudiantes, grupos, TPs, parciales y asistencia), pero no ve la calificación final ni borra estudiantes. Quienes eran Senior pasan a SemiSenior.' },
+      { icon: 'shield', title: 'Senior con acceso completo a su curso', text: 'En los cursos que tiene asignados puede hacer lo mismo que el Gurú: borrar estudiantes, poner la nota final, marcar la carga en el SIU, cambiar la planificación y el color del curso. Crear o editar usuarios y cursos sigue siendo del Gurú.' },
+      { icon: 'download', title: 'Nuevo formato para el SIU', text: 'En Calificación final, “Descargar notas (Excel)” genera una planilla con una fila por estudiante, “legajo: nota”, lista para cargar en la plataforma.' },
+      { icon: 'exam', title: 'Vale la última nota de cada tema', text: 'Si en un recuperatorio la nota baja, queda la nueva. La excepción: un ausente o un “no entregó” no pisa un tema que ya estaba aprobado.' },
+      { icon: 'check', title: 'TPs al 60% aprobados', text: 'Un 60% de TPs aprobados ahora se ve en verde y cuenta como aprobado en Calificación final.' },
+    ],
+  },
+];
+
+const today = (): string => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+};
+
+/** La versión cuyo aviso todavía corresponde mostrar al iniciar sesión, si hay alguna. */
+export const currentPopupRelease = (): Release | null => RELEASES.find(release => today() < release.popupUntil) ?? null;
+
+export const formatReleaseDate = (date: string): string =>
+  new Date(`${date}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// El aviso aparece una vez por inicio de sesión (no al recargar la página) y se puede silenciar.
+const PENDING_KEY = 'spn_release_popup_pending';
+const dismissedKey = (id: string) => `spn_release_popup_dismissed_${id}`;
+
+export const releasePopup = {
+  /** Se llama al iniciar sesión: el próximo render de la app muestra el aviso. */
+  arm: () => sessionStorage.setItem(PENDING_KEY, '1'),
+  /** Consume la marca: devuelve la versión a mostrar, o null. */
+  take: (): Release | null => {
+    if (sessionStorage.getItem(PENDING_KEY) !== '1') return null;
+    sessionStorage.removeItem(PENDING_KEY);
+    const release = currentPopupRelease();
+    return release && localStorage.getItem(dismissedKey(release.id)) !== '1' ? release : null;
+  },
+  dismissForever: (id: string) => localStorage.setItem(dismissedKey(id), '1'),
+};

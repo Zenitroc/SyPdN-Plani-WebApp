@@ -66,3 +66,12 @@ Este documento resume que incorporo cada version de la plataforma, desde la prim
 - Login actualizado con version `v1.1.9`.
 - Favicon incorporado en `public/favicon.ico`.
 - Correccion del texto del menu responsive.
+
+## v1.2.0
+- Nuevo rol SemiSenior (carga y edición del curso, sin calificación final); los Senior existentes pasan a SemiSenior.
+- Senior con acceso completo en sus cursos asignados (borrar estudiantes, calificación final, SIU, planificación y color), sin administración de usuarios ni cursos.
+- Los roles se leen de la base en cada pedido: un cambio de rol rige sin volver a iniciar sesión.
+- Parciales: vale la última nota rendida de cada tema; un ausente o no entregado no pisa un tema aprobado.
+- TPs al 60% se consideran aprobados.
+- Descarga de notas finales en Excel con formato `legajo: nota` para el SIU.
+- Notas de versión destacadas en Novedades y aviso al iniciar sesión.

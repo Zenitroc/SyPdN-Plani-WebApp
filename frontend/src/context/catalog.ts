@@ -56,8 +56,27 @@ export function useCatalog() {
       return position >= 0 && position >= passingScale.length - Math.ceil(passingScale.length / 3) ? 'top' : 'pass';
     };
 
-    /** Un tema está aprobado si alguna de sus instancias lo está (misma regla que la API). */
-    const topicPassed = (grades: AttemptGrades | undefined): boolean => attemptCodes.some(code => passes(grades?.[code]));
+    // Faltar o no entregar un tema en un recuperatorio no pisa un tema ya aprobado.
+    const nonOverriding = new Set([catalog.attendance_close.absent, catalog.attendance_close.not_delivered]);
+
+    /**
+     * Nota que define un tema (misma regla que AcademicCatalog::effectiveGrade en la API): la de la
+     * última instancia rendida, aunque sea más baja; un ausente o no entregado no pisa un tema aprobado.
+     * Con `until` se consideran solo las instancias anteriores a esa.
+     */
+    const effectiveGrade = (grades: AttemptGrades | undefined, until?: string): string | null => {
+      let grade: string | null = null;
+      for (const code of attemptCodes) {
+        if (code === until) break;
+        const value = grades?.[code];
+        if (!value) continue;
+        if (passes(grade) && nonOverriding.has(value.toUpperCase())) continue;
+        grade = value;
+      }
+      return grade;
+    };
+
+    const topicPassed = (grades: AttemptGrades | undefined): boolean => passes(effectiveGrade(grades));
 
     const owedTopics = (topics: string[], grades: Record<string, AttemptGrades> | undefined): string[] =>
       topics.filter(topic => !topicPassed(grades?.[topic]));
@@ -73,7 +92,7 @@ export function useCatalog() {
 
     const attemptLabel = (code: string): string => catalog.attempts.find(attempt => attempt.code === code)?.label ?? code;
 
-    return { ...catalog, attemptCodes, passes, gradeTone, topicPassed, owedTopics, topicsOf, finalCondition, attemptLabel };
+    return { ...catalog, attemptCodes, passes, gradeTone, effectiveGrade, topicPassed, owedTopics, topicsOf, finalCondition, attemptLabel };
   }, [data]);
 }
 

@@ -47,7 +47,7 @@ export default function FinalsPage() {
 
   const owed = (row: Row) => catalog.partials.map(item => catalog.owedTopics(item.topics, row[`p${item.number}` as 'p1']));
   /** Cumple parciales y TPs: ya debería estar cargado en el SIU. */
-  const readyForSiu = (row: Row) => owed(row).every(topics => !topics.length) && [row.tps_1c, row.tps_2c].every(ratio => Number(ratio) > catalog.tp_approval_threshold);
+  const readyForSiu = (row: Row) => owed(row).every(topics => !topics.length) && [row.tps_1c, row.tps_2c].every(ratio => Number(ratio) >= catalog.tp_approval_threshold);
   const conditionOf = (row: Row) => row.final_condition ?? catalog.finalCondition(row.final_grade, Boolean(row.final_deserto));
 
   const saveFinal = async (row: Row, value: string) => {
@@ -155,14 +155,12 @@ export default function FinalsPage() {
                               <td className="sticky-col col-name sticky-end"><span className="cell-main">{row.apellido}, {row.nombre}</span><span className="cell-sub">{row.group_no ? `Grupo ${row.group_no}` : 'Sin grupo'}</span></td>
                               {owed(row).map((topics, index) => <td key={index} className="center"><PartialStatus owed={topics} /></td>)}
                               {detail && catalog.partials.flatMap(item => item.topics.map((topic, index) => {
-                                // Se muestra la nota que define el tema: la aprobada, o la última rendida.
-                                const attempts = row[`p${item.number}` as 'p1']?.[topic] ?? {};
-                                const codes = catalog.attemptCodes.map(code => attempts[code]).filter(Boolean) as string[];
-                                const best = codes.find(catalog.passes) ?? codes[codes.length - 1] ?? null;
+                                // Se muestra la nota que define el tema: la última rendida (un A o N_E no pisa un aprobado).
+                                const best = catalog.effectiveGrade(row[`p${item.number}` as 'p1']?.[topic]);
                                 return <td key={topic} className={cx('center', index === 0 && 'partial-start')}><span className={`grade-pill grade-${catalog.gradeTone(best)}`}>{best ?? '—'}</span></td>;
                               }))}
                               {[row.tps_1c, row.tps_2c].map((ratio, index) => (
-                                <td key={index} className="center num">{ratio == null ? <span className="muted">—</span> : <Badge tone={Number(ratio) > catalog.tp_approval_threshold ? 'success' : 'danger'}>{ratio}%</Badge>}</td>
+                                <td key={index} className="center num">{ratio == null ? <span className="muted">—</span> : <Badge tone={Number(ratio) >= catalog.tp_approval_threshold ? 'success' : 'danger'}>{ratio}%</Badge>}</td>
                               ))}
                               <td className={cx('center', isSaved(`final-${row.enrollment_id}`) && 'is-saved')}>
                                 <select className={`grade grade-${condition ? (condition === 'PROMOCIONA' ? 'top' : condition === 'FIRMA' ? 'pass' : 'fail') : 'empty'}`} aria-label={`Nota final de ${row.apellido}`}

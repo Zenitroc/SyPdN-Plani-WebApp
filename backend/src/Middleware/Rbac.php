@@ -24,6 +24,16 @@ function user_has_role(array $user, string $role): bool {
   return in_array($role, $roles, true);
 }
 
+/*
+ * Roles:
+ *  - GURU: acceso total, en todos los cursos, más la administración (usuarios, cursos, novedades).
+ *  - SENIOR: todo lo del Gurú pero solo en sus cursos asignados (incluye borrar, calificación final y SIU).
+ *  - SEMISENIOR: carga y edición del curso, sin borrar estudiantes ni ver la calificación final.
+ *  - AYUDANTE: edición acotada (TPs y conformidad de grupos).
+ */
+const ROLES_COURSE_FULL = ['GURU', 'SENIOR'];
+const ROLES_COURSE_EDIT = ['GURU', 'SENIOR', 'SEMISENIOR'];
+
 /** Requiere que $user tenga alguno de $allowed. */
 function require_role(array $user, array $allowed): void {
   foreach ($allowed as $r) if (user_has_role($user, $r)) return;

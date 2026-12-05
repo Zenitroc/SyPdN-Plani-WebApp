@@ -54,10 +54,6 @@ function register_notas_finales_routes(): void
   };
 
   $FAIL = AcademicCatalog::FAILING_GRADES;
-  $pass = function(?string $code) use ($FAIL) {
-    if ($code === null || $code === '') return false;
-    return !in_array($code, $FAIL, true);
-  };
 
   $compute_term_approval = function(PDO $pdo, int $courseId, int $term, array $groupIds) use ($FAIL): array {
     $groupIds = array_values(array_unique(array_filter($groupIds)));
@@ -100,9 +96,9 @@ function register_notas_finales_routes(): void
   };
 
   // ====== GET /api/notas-finales?course_id=... ==============================
-  route('GET', '/api/notas-finales', function() use ($ensure_schema, $pass, $compute_term_approval, $compute_condition) {
+  route('GET', '/api/notas-finales', function() use ($ensure_schema, $compute_term_approval, $compute_condition) {
     auth_require();
-    require_role(current_user(), ['GURU','SENIOR']);
+    require_role(current_user(), ROLES_COURSE_FULL);
 
     $courseId = (int) ($_GET['course_id'] ?? 0);
     if ($courseId <= 0) json_error('course_id requerido', 422);
@@ -181,16 +177,8 @@ function register_notas_finales_routes(): void
         $row['p2'][$t][$a] = $idx[$e][2][$t][$a] ?? null;
       }
 
-      foreach ($P1 as $t) {
-        $best = $row['p1'][$t]['PA'] ?? null;
-        foreach (['1R','2R'] as $a) if (!$pass($best)) $best = $row['p1'][$t][$a] ?? $best;
-        if (!$pass($best)) $row['adeuda_p1'][] = $t;
-      }
-      foreach ($P2 as $t) {
-        $best = $row['p2'][$t]['PA'] ?? null;
-        foreach (['1R','2R'] as $a) if (!$pass($best)) $best = $row['p2'][$t][$a] ?? $best;
-        if (!$pass($best)) $row['adeuda_p2'][] = $t;
-      }
+      foreach ($P1 as $t) if (!AcademicCatalog::topicPassed($row['p1'][$t])) $row['adeuda_p1'][] = $t;
+      foreach ($P2 as $t) if (!AcademicCatalog::topicPassed($row['p2'][$t])) $row['adeuda_p2'][] = $t;
 
       if (isset($finalIdx[$e])) {
         $finalGrade = $finalIdx[$e]['final_grade'] !== null ? (int)$finalIdx[$e]['final_grade'] : null;
@@ -231,8 +219,7 @@ function register_notas_finales_routes(): void
     $hasFinal = array_key_exists('final_grade', $in) || array_key_exists('final_deserto', $in);
     $hasSiu = array_key_exists('siu_loaded', $in);
 
-    if ($hasFinal) require_role(current_user(), ['GURU','SENIOR']);
-    if ($hasSiu) require_role(current_user(), ['GURU']);
+    if ($hasFinal || $hasSiu) require_role(current_user(), ROLES_COURSE_FULL);
 
     $finalGrade = array_key_exists('final_grade', $in) ? ($in['final_grade'] !== null ? (int)$in['final_grade'] : null) : null;
     $finalDeserto = array_key_exists('final_deserto', $in) ? (int)((bool)$in['final_deserto']) : null;

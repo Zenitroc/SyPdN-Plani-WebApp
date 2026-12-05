@@ -28,20 +28,25 @@ function auth_require(): void {
     json_error('Invalid token: '.$e->getMessage(), 401);
   }
 
-  // Normalizar roles a array de strings
-  $roles = $payload['roles'] ?? [];
-  if (is_string($roles)) $roles = [$roles];
-  elseif (is_array($roles) && $roles && !is_string(reset($roles))) {
-    // por si vinieran como objetos/arrays con 'code'
-    $roles = array_values(array_filter(array_map(
-      fn($r) => is_array($r) && isset($r['code']) ? (string)$r['code'] : (is_string($r) ? $r : null),
-      $roles
-    )));
+  // Los roles vigentes se leen de la base, igual que la asignación a cursos (CourseGuard):
+  // así un cambio de rol rige de inmediato y un token viejo no conserva permisos que ya no tiene.
+  // Algunas rutas vuelven a llamar a auth_require(): la consulta se hace una vez por pedido.
+  static $rolesByUser = [];
+  $userId = (int)($payload['sub'] ?? 0);
+  if (!array_key_exists($userId, $rolesByUser)) {
+    try {
+      $rs = db()->prepare('SELECT r.code FROM roles r JOIN user_roles ur ON ur.role_id=r.id WHERE ur.user_id=?');
+      $rs->execute([$userId]);
+      $rolesByUser[$userId] = array_column($rs->fetchAll(), 'code');
+    } catch (Throwable $e) {
+      json_error('No se pudieron verificar los permisos', 500);
+    }
   }
+  $roles = $rolesByUser[$userId];
 
   // Guardar usuario en contexto global
   $GLOBALS['auth_user'] = [
-    'id'         => (int)($payload['sub'] ?? 0),
+    'id'         => $userId,
     'name'       => $payload['name'] ?? '',
     'roles'      => $roles,
     'course_ids' => $payload['course_ids'] ?? [],

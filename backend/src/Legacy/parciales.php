@@ -70,11 +70,6 @@ function register_parciales_routes() {
     $P1 = AcademicCatalog::PARTIAL_TOPICS[1];
     $P2 = AcademicCatalog::PARTIAL_TOPICS[2];
     $ATT = AcademicCatalog::ATTEMPTS;
-    $FAIL = AcademicCatalog::FAILING_GRADES; // igual que entregas.js
-    $pass = function(?string $code) use ($FAIL) {
-      if ($code===null || $code==='') return false;
-      return !in_array($code, $FAIL, true);
-    };
 
     $rows = [];
     foreach ($students as $s) {
@@ -103,17 +98,9 @@ function register_parciales_routes() {
       foreach ($P2 as $t) foreach ($ATT as $a) {
         $row['p2'][$t][$a] = $idx[$e][2][$t][$a] ?? null;
       }
-      // Adeudados (mejor nota por tema)
-      foreach ($P1 as $t) {
-        $best = $row['p1'][$t]['PA'] ?? null;
-        foreach (['1R','2R'] as $a) if (!$pass($best)) $best = $row['p1'][$t][$a] ?? $best;
-        if (!$pass($best)) $row['adeuda_p1'][] = $t;
-      }
-      foreach ($P2 as $t) {
-        $best = $row['p2'][$t]['PA'] ?? null;
-        foreach (['1R','2R'] as $a) if (!$pass($best)) $best = $row['p2'][$t][$a] ?? $best;
-        if (!$pass($best)) $row['adeuda_p2'][] = $t;
-      }
+      // Adeudados: según la nota que define cada tema (ver AcademicCatalog::effectiveGrade)
+      foreach ($P1 as $t) if (!AcademicCatalog::topicPassed($row['p1'][$t])) $row['adeuda_p1'][] = $t;
+      foreach ($P2 as $t) if (!AcademicCatalog::topicPassed($row['p2'][$t])) $row['adeuda_p2'][] = $t;
       $rows[] = $row;
     }
 
@@ -129,7 +116,7 @@ function register_parciales_routes() {
   // Body: { course_id, enrollment_id, partial:1|2, topic, attempt:'PA'|'1R'|'2R', grade_code|null }
   route('POST', '/api/parciales/guardar', function() use ($ensure_schema) {
     auth_require();
-    require_role(current_user(), ['GURU','SENIOR']);
+    require_role(current_user(), ROLES_COURSE_EDIT);
     $in = read_json();
     $courseId = (int) ($in['course_id'] ?? 0);
     $enrollId = (int) ($in['enrollment_id'] ?? 0);

@@ -111,3 +111,17 @@ Este documento resume las funcionalidades y mejoras más relevantes incorporadas
 - **Asistencia:** en los recuperatorios se listan por defecto solo quienes adeudan algún tema, y el botón *Cerrar asistencia* carga `A` a los ausentes y `N_E` a los temas no entregados, solo en lo que cada uno adeuda.
 - **Solo estudiantes en ALTA** en grupos, parciales y asistencia.
 - **Estudiantes:** columna N° con el orden de la lista visible, independiente del ID.
+
+## Periodo: diciembre de 2026 — Roles, notas de parciales y SIU
+**Enfoque:** repartir mejor los permisos y corregir cómo se calculan las notas.
+
+**Qué se incorporó y por qué importa**
+- **Rol SemiSenior:** carga y edición de todo el curso, sin ver la calificación final ni borrar estudiantes. Todos los Senior pasan a este rol (migración `docs/migraciones/2026-12-rol-semisenior.sql`).
+- **Senior con acceso completo a su curso:** en los cursos asignados hace lo mismo que el Gurú (borrar estudiantes, nota final, marca de SIU, planificación y color). La administración de usuarios y cursos sigue siendo solo del Gurú.
+- **Permisos al instante:** la API lee los roles de la base en cada pedido, así un cambio de rol rige sin esperar a que la persona vuelva a iniciar sesión.
+- **Nota de cada tema:** cuenta la última instancia rendida aunque la nota baje. Un ausente o un no entregado no pisa un tema ya aprobado.
+- **TPs al 60%:** se muestran en verde y cuentan como aprobados.
+- **Formato SIU:** *Descargar notas (Excel)* en Calificación final genera una columna `legajo: nota`.
+- **Novedades:** tarjeta destacada con las notas de versión y aviso al iniciar sesión hasta el 1 de enero de 2027.
+
+**Comparado con antes:** el Senior veía la calificación final pero no podía marcar el SIU ni borrar; ahora hay un escalón intermedio y el Senior maneja su curso completo. Antes se tomaba la mejor nota de cada tema; ahora la última.

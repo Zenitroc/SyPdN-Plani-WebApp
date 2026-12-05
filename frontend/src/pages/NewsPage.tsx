@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Icon } from '../components/Icon';
+import { ReleaseHighlight } from '../components/ReleaseNotes';
 import { Async, Button, Card, EmptyState, Field, IconButton, ImagePicker, Modal, PageHeader, Tabs } from '../components/ui';
 import { useCatalog } from '../context/catalog';
 import { useAuth } from '../context/AuthContext';
 import { useFeedback } from '../context/FeedbackContext';
 import { api, errorMessage } from '../lib/api';
 import { imageToDataUrl } from '../lib/format';
+import { RELEASES } from '../lib/releases';
 import { invalidate, useApi } from '../lib/query';
 
 type News = { id: number; title: string; preview: string | null; body: string | null; link: string | null; link_label: string | null; image: string | null };
@@ -46,6 +48,8 @@ export default function NewsPage() {
         { value: 'resources', label: 'Recursos', icon: 'link', count: query.data?.resources.length },
         { value: 'report', label: 'Enviar reporte', icon: 'send' },
       ]} />
+
+      {tab === 'news' && RELEASES[0] && <ReleaseHighlight release={RELEASES[0]} />}
 
       {tab === 'report' ? <ReportForm /> : (
         <Async query={query}>

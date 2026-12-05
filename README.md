@@ -5,7 +5,7 @@ Sistema de gestión de cursos: padrón de estudiantes, grupos, trabajos práctic
 ## Arquitectura
 
 - **Front:** SPA de cliente pesado en React + TypeScript + Vite (`frontend/`). Toda la interfaz corre en el navegador y solo habla con la API bajo `/api`.
-- **API:** PHP 8.2+ con PDO sobre MySQL/MariaDB (`backend/`), autenticación JWT y roles (GURU, SENIOR, AYUDANTE).
+- **API:** PHP 8.2+ con PDO sobre MySQL/MariaDB (`backend/`), autenticación JWT y roles (GURU, SENIOR, SEMISENIOR, AYUDANTE; ver `backend/src/Middleware/Rbac.php`).
 
 ```
 frontend/

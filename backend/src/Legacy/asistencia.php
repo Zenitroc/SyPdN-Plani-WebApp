@@ -85,11 +85,6 @@ function register_asistencia_routes() {
     }
 
     $approvedGrades = [];
-    $FAIL = AcademicCatalog::FAILING_GRADES;
-    $pass = function(?string $code) use ($FAIL) {
-      if ($code===null || $code==='') return false;
-      return !in_array($code, $FAIL, true);
-    };
     $st3 = $pdo->prepare("SELECT enrollment_id, topic, attempt, grade_code
                           FROM partial_grades
                           WHERE course_id=? AND partial_no=?");
@@ -118,9 +113,7 @@ function register_asistencia_routes() {
       foreach ($topics as $t) {
         $col = strtolower($t);
         $row['topics'][$t] = isset($idx[$e]) ? (int)$idx[$e][$col] === 1 : 0;
-        $best = $approvedGrades[$e][$t]['PA'] ?? null;
-        foreach (['1R','2R'] as $a) if (!$pass($best)) $best = $approvedGrades[$e][$t][$a] ?? $best;
-        $row['approved_topics'][$t] = $pass($best) ? 1 : 0;
+        $row['approved_topics'][$t] = AcademicCatalog::topicPassed($approvedGrades[$e][$t] ?? []) ? 1 : 0;
       }
       $out[] = $row;
     }
@@ -190,7 +183,7 @@ function register_asistencia_routes() {
   // No pisa una nota real ya cargada en la instancia; sí reemplaza una automática anterior,
   // así se puede volver a cerrar después de corregir la asistencia.
   route('POST', '/api/asistencia/cerrar', function() use ($ensure_schema, $ensure_partial_grades_schema) {
-    require_role(current_user(), ['GURU','SENIOR']);
+    require_role(current_user(), ROLES_COURSE_EDIT);
     $in = read_json();
     $courseId = (int)($in['course_id'] ?? 0);
     $partial = (int)($in['partial'] ?? 0);
@@ -234,11 +227,8 @@ function register_asistencia_routes() {
         $present = isset($attendance[$e]) && (int)$attendance[$e]['present'] === 1;
         $touched = false;
         foreach ($topics as $t) {
-          $approved = false;
-          foreach (AcademicCatalog::ATTEMPTS as $a) {
-            if (AcademicCatalog::passed($grades[$e][$t][$a] ?? null)) { $approved = true; break; }
-          }
-          if ($approved) continue; // no adeuda el tema: no se toca
+          // no adeuda el tema: no se toca (un A o N_E tampoco pisaría un tema aprobado)
+          if (AcademicCatalog::topicPassed($grades[$e][$t] ?? [])) continue;
 
           $delivered = $present && (int)$attendance[$e][strtolower($t)] === 1;
           if ($delivered) continue; // lo rindió: la nota la carga el docente

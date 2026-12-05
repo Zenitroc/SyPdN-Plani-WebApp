@@ -19,17 +19,18 @@ function register_planificacion_routes() {
     return json_ok(['course' => $row]);
   });
 
-  // Guardar enlace de planificación (solo GURÚ)
+  // Guardar enlace de planificación (GURÚ, o SENIOR en sus cursos)
   route('POST', '/api/planificacion/guardar', function() {
     $pdo = db();
     auth_require();
     $me = current_user();
-    require_role($me, ['GURU']);
+    require_role($me, ROLES_COURSE_FULL);
 
     $body = json_decode(file_get_contents('php://input'), true) ?: [];
     $courseId = (int)($body['course_id'] ?? 0);
     $planUrl = trim($body['plan_url'] ?? '');
     if ($courseId <= 0) return json_error('course_id inválido', 400);
+    ensure_course_access($courseId);
 
     $exists = db_one($pdo, "SELECT COUNT(1) AS n FROM courses WHERE id = ?", [$courseId]);
     if (($exists['n'] ?? 0) == 0) return json_error('Curso no encontrado', 404);

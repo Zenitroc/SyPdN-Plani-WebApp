@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { CommandPalette } from '../components/CommandPalette';
 import { CourseSwitcher } from '../components/CourseSwitcher';
+import { ReleasePopup } from '../components/ReleaseNotes';
 import { Icon } from '../components/Icon';
 import { Tutorial } from '../components/Tutorial';
 import { Avatar, IconButton, Menu, MenuItem, TableSkeleton, cx } from '../components/ui';
@@ -144,6 +145,7 @@ export function AppLayout() {
 
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
       {tutorialOpen && current && <Tutorial pageKey={current.key} onClose={() => setTutorialOpen(false)} />}
+      <ReleasePopup />
     </div>
   );
 }

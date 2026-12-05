@@ -48,18 +48,19 @@ function register_course_color_routes() {
     return json_ok(['colors' => $rows ?: []]);
   });
 
-  // Guardar color (solo GURÚ)
+  // Guardar color (GURÚ, o SENIOR en sus cursos)
   route('POST', '/api/course-color/guardar', function() {
     $pdo = db();
     auth_require();
     $me = current_user();
-    require_role($me, ['GURU']);
+    require_role($me, ROLES_COURSE_FULL);
 
     $body = json_decode(file_get_contents('php://input'), true) ?: [];
     $courseId = (int)($body['course_id'] ?? 0);
     $colorHex = trim($body['color_hex'] ?? '');
 
     if ($courseId <= 0) return json_error('course_id inválido', 400);
+    ensure_course_access($courseId);
     if (!preg_match('/^#[0-9A-Fa-f]{6}$/', $colorHex)) return json_error('color_hex debe ser #RRGGBB', 422);
 
     $exists = db_one($pdo, "SELECT COUNT(1) AS n FROM courses WHERE id = ?", [$courseId]);

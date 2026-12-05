@@ -67,7 +67,7 @@ export default function DashboardPage() {
             <section className="kpi-grid">
               <Kpi icon="clipboard" label="Aprobación de TPs" value={data.tpStats.ratio} suffix="%" meta={`${data.tpStats.approved} aprobadas de ${plural(data.tpStats.graded, 'corregida', 'corregidas')}`} />
               <Kpi icon="exam" tone="success" label="Parciales al día" value={data.parcialStats.ratio} suffix="%" meta={`${data.parcialStats.passed} de ${plural(data.parcialStats.total, 'estudiante', 'estudiantes')}`} />
-              <Kpi icon="alert" tone="warning" label="Estudiantes en alerta" value={data.alerts.length} meta={`Adeudan temas o su grupo está ≤ ${threshold}%`} />
+              <Kpi icon="alert" tone="warning" label="Estudiantes en alerta" value={data.alerts.length} meta={`Adeudan temas o su grupo está por debajo del ${threshold}%`} />
               <Kpi icon="calendar" tone="info" label="Próximas entregas" value={data.upcoming.length} meta="Con fecha y sin devolver" />
             </section>
 
@@ -117,7 +117,7 @@ export default function DashboardPage() {
 
               <Card title="Alertas de seguimiento" className="span-2" actions={
                 <select className="select select-sm select-inline" aria-label="Umbral de aprobación del grupo" value={filters.risk} onChange={update('risk')}>
-                  {RISK_STEPS.map(step => catalog.tp_approval_threshold + step).map(value => <option key={value} value={value}>Grupo ≤ {value}%</option>)}
+                  {RISK_STEPS.map(step => catalog.tp_approval_threshold + step).map(value => <option key={value} value={value}>Grupo &lt; {value}%</option>)}
                 </select>}>
                 {data.alerts.length ? (
                   <>
@@ -129,7 +129,7 @@ export default function DashboardPage() {
                             <strong>{studentName(item.student)}</strong>
                             <small>{[item.adeuda.length && `Adeuda ${item.adeuda.join(', ')}`, item.missing.length && `Sin rendir ${item.missing.join(', ')}`].filter(Boolean).join(' · ') || 'Su grupo está por debajo del umbral'}</small>
                           </div>
-                          {item.groupRatio != null && item.groupRatio <= threshold && <Badge tone="danger">TPs {item.groupRatio}%</Badge>}
+                          {item.groupRatio != null && item.groupRatio < threshold && <Badge tone="danger">TPs {item.groupRatio}%</Badge>}
                           <Badge tone={item.student.group_no ? 'neutral' : 'warning'}>{item.student.group_no ? `Grupo ${item.student.group_no}` : 'Sin grupo'}</Badge>
                         </li>
                       ))}

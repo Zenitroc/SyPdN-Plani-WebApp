@@ -32,6 +32,8 @@ final class AcademicCatalog
     /** Notas que se cargan solas al cerrar la asistencia de una instancia. */
     public const ABSENT_GRADE = 'A';
     public const NOT_DELIVERED_GRADE = 'N_E';
+    /** Faltar o no entregar un tema en un recuperatorio no pisa un tema ya aprobado. */
+    public const NON_OVERRIDING_GRADES = [self::ABSENT_GRADE, self::NOT_DELIVERED_GRADE];
 
     public const ENROLLMENT_STATUSES = ['ALTA', 'BAJA'];
 
@@ -53,6 +55,30 @@ final class AcademicCatalog
     public static function passed(?string $grade): bool
     {
         return $grade !== null && $grade !== '' && !in_array(strtoupper($grade), self::FAILING_GRADES, true);
+    }
+
+    /**
+     * Nota que define un tema: la de la última instancia rendida, aunque sea más baja que una anterior.
+     * La única excepción: un ausente o un no entregado no pisan un tema que ya estaba aprobado.
+     *
+     * @param array<string, ?string> $byAttempt nota de cada instancia (PA, 1R, 2R)
+     */
+    public static function effectiveGrade(array $byAttempt): ?string
+    {
+        $grade = null;
+        foreach (self::ATTEMPTS as $attempt) {
+            $code = $byAttempt[$attempt] ?? null;
+            if ($code === null || $code === '') continue;
+            if (self::passed($grade) && in_array(strtoupper($code), self::NON_OVERRIDING_GRADES, true)) continue;
+            $grade = $code;
+        }
+        return $grade;
+    }
+
+    /** @param array<string, ?string> $byAttempt */
+    public static function topicPassed(array $byAttempt): bool
+    {
+        return self::passed(self::effectiveGrade($byAttempt));
     }
 
     /**

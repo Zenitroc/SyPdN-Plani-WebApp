@@ -10,7 +10,7 @@ function register_student_routes(): void
     if ($courseId <= 0)
       json_error('course_id requerido', 422);
     ensure_course_access($courseId);
-    //require_role(current_user(), ['GURU','SENIOR']);
+    //require_role(current_user(), ROLES_COURSE_EDIT);
 
 
     $pdo = db();
@@ -42,7 +42,7 @@ function register_student_routes(): void
 
     // acceso a la comisión
     ensure_course_access($courseId);
-    require_role(current_user(), ['GURU']);
+    require_role(current_user(), ROLES_COURSE_FULL);
 
 
     $pdo = db();
@@ -68,7 +68,7 @@ function register_student_routes(): void
     if ($courseId <= 0)
       json_error('course_id requerido', 422);
     ensure_course_access($courseId);
-    require_role(current_user(), ['GURU','SENIOR']);
+    require_role(current_user(), ROLES_COURSE_EDIT);
 
     $last = trim((string) ($in['last_name'] ?? ''));
     $first = trim((string) ($in['first_name'] ?? ''));
@@ -136,7 +136,7 @@ function register_student_routes(): void
     if ($courseId <= 0 || $enrollId <= 0)
       json_error('course_id y enrollment_id requeridos', 422);
     ensure_course_access($courseId);
-    require_role(current_user(), ['GURU','SENIOR']);
+    require_role(current_user(), ROLES_COURSE_EDIT);
 
     $pdo = db();
     $row = db_one($pdo, "SELECT e.id, e.person_id, e.status FROM enrollments e WHERE e.id=? AND e.course_id=?", [$enrollId, $courseId]);
@@ -238,7 +238,7 @@ function register_student_routes(): void
     if ($courseId <= 0)
       json_error('course_id requerido', 422);
     ensure_course_access($courseId);
-    require_role(current_user(), ['GURU','SENIOR']);
+    require_role(current_user(), ROLES_COURSE_EDIT);
     $scope = strtoupper((string) ($in['scope'] ?? 'ALTA')); // 'ALTA' | 'ALL'
 
     $pdo = db();
@@ -313,7 +313,7 @@ function register_student_routes(): void
     if ($courseId <= 0)
       json_error('course_id requerido', 422);
     ensure_course_access($courseId);
-    require_role(current_user(), ['GURU','SENIOR']);
+    require_role(current_user(), ROLES_COURSE_EDIT);
     $dry = (int) ($_GET['dry_run'] ?? 0) === 1;
     $format = (string) ($_GET['format'] ?? 'standard');
 

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { api, session, UNAUTHORIZED_EVENT } from '../lib/api';
 import { clearCache } from '../lib/query';
 import { hasCapability, type Capability } from '../lib/permissions';
+import { releasePopup } from '../lib/releases';
 
 export type User = {
   id: number;
@@ -66,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session.token = result.token;
     clearCache();
     await refreshUser();
+    releasePopup.arm();
   }, [refreshUser]);
 
   const logout = useCallback(() => {

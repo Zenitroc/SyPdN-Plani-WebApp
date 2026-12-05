@@ -150,8 +150,8 @@ export default function PartialsPage() {
                             <Fragment key={code}>
                               {attempts.map((attemptCode, index) => {
                                 const value = grades[attemptCode] ?? null;
-                                // Si el tema ya se aprobó en una instancia anterior, las siguientes no hacen falta.
-                                const settled = !value && catalog.attemptCodes.slice(0, catalog.attemptCodes.indexOf(attemptCode)).some(previous => catalog.passes(grades[previous]));
+                                // Si el tema quedó aprobado en las instancias anteriores, esta no hace falta.
+                                const settled = !value && attemptCode !== catalog.attemptCodes[0] && catalog.passes(catalog.effectiveGrade(grades, attemptCode));
                                 return (
                                   <td key={attemptCode} className={cx(index === 0 && 'topic-start', index === 0 && topicIndex === 0 && 'partial-start', settled && 'is-settled', isSaved(`${row.enrollment_id}-${code}-${attemptCode}`) && 'is-saved')}>
                                     <GradeSelect label={`${row.apellido}: ${code}, ${catalog.attemptLabel(attemptCode)}`} value={value} tone={catalog.gradeTone(value)} options={data.grade_options}

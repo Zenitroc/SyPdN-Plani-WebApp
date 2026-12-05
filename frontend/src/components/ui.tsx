@@ -300,7 +300,7 @@ export function Progress({ value, tone = 'brand' }: { value: number | null; tone
 
 /** Color de un porcentaje de aprobación respecto del umbral del catálogo. */
 export const ratioTone = (ratio: number | null, threshold: number): 'success' | 'warning' | 'danger' | 'brand' =>
-  ratio == null ? 'brand' : ratio > threshold + 15 ? 'success' : ratio > threshold ? 'warning' : 'danger';
+  ratio == null ? 'brand' : ratio > threshold + 15 ? 'success' : ratio >= threshold ? 'warning' : 'danger';
 
 /** Número que cuenta hasta su valor al aparecer o cambiar. */
 export function CountUp({ value, suffix = '' }: { value: number | null; suffix?: string }) {
