@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useFeedback } from '../../context/FeedbackContext';
 import { api, errorMessage } from '../../lib/api';
 import { fullName, imageToDataUrl, matches, plural } from '../../lib/format';
+import { ROLE_INFO, roleLabel } from '../../lib/permissions';
 import { invalidate, useApi } from '../../lib/query';
 
 type Role = { id: number; code: string; description: string | null };
@@ -16,11 +17,22 @@ type CourseOption = { id: number; code: string; name: string; term: string | nul
 const PHOTO_SIDE = 320;
 const blankUser = { name: '', last_name: '', username: '', email: '', personal_email: '', legajo: '', phone: '', roles: [] as string[], photo_data: null as string | null };
 type Draft = typeof blankUser;
+type RoleOption = { code: string; label: string; summary: string };
+
+const NO_ROLE = 'NONE';
+
+/** Los roles conocidos siempre se ofrecen (la API los crea si faltan); se suman los que haya de más en la base. */
+const roleOptions = (fromDb: Role[] | undefined): RoleOption[] => [
+  ...ROLE_INFO.map(role => ({ code: role.code, label: role.label, summary: role.summary })),
+  ...(fromDb ?? []).filter(role => !ROLE_INFO.some(known => known.code === role.code)).map(role => ({ code: role.code, label: role.code, summary: role.description ?? '' })),
+];
 
 export default function UsersAdminPage() {
   const users = useApi<AdminUser[]>('/admin/users');
   const roles = useApi<Role[]>('/admin/roles', { staleMs: 10 * 60_000 });
+  const options = roleOptions(roles.data);
   const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('ALL');
   const [selected, setSelected] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -31,10 +43,18 @@ export default function UsersAdminPage() {
 
       <div className="split">
         <Card className="card-flush split-list">
-          <div className="split-search"><SearchInput value={search} onChange={setSearch} placeholder="Buscar por nombre, usuario o email…" /></div>
+          <div className="split-search">
+            <SearchInput value={search} onChange={setSearch} placeholder="Buscar por nombre, usuario o email…" />
+            <select className="select" aria-label="Filtrar por rol" value={roleFilter} onChange={event => setRoleFilter(event.target.value)}>
+              <option value="ALL">Todos los roles</option>
+              {options.map(role => <option key={role.code} value={role.code}>{role.label}</option>)}
+              <option value={NO_ROLE}>Sin rol</option>
+            </select>
+          </div>
           <Async query={users}>
             {data => {
-              const visible = data.filter(user => matches(search, fullName(user), user.username, user.email));
+              const visible = data.filter(user => matches(search, fullName(user), user.username, user.email)
+                && (roleFilter === 'ALL' || (roleFilter === NO_ROLE ? !user.roles.length : user.roles.includes(roleFilter))));
               return visible.length ? (
                 <ul className="pick-list">
                   {visible.map(user => (
@@ -42,7 +62,7 @@ export default function UsersAdminPage() {
                       <button type="button" className={Number(user.id) === selected ? 'is-selected' : ''} onClick={() => setSelected(Number(user.id))}>
                         <Avatar name={fullName(user) || user.username} src={user.photo_url} size={36} />
                         <span className="grow"><strong>{fullName(user) || user.username}</strong><small>@{user.username} · {user.email}</small></span>
-                        {user.roles.length ? user.roles.map(role => <Badge key={role} tone="brand">{role}</Badge>) : <Badge tone="warning">Sin rol</Badge>}
+                        {user.roles.length ? user.roles.map(role => <Badge key={role} tone="brand">{roleLabel(role)}</Badge>) : <Badge tone="warning">Sin rol</Badge>}
                       </button>
                     </li>
                   ))}
@@ -54,21 +74,22 @@ export default function UsersAdminPage() {
 
         <div className="split-detail">
           {selected
-            ? <UserDetail key={selected} userId={selected} roles={roles.data ?? []} onDeleted={() => setSelected(null)} />
+            ? <UserDetail key={selected} userId={selected} roles={options} onDeleted={() => setSelected(null)} />
             : <Card><EmptyState icon="shield" title="Elegí un usuario" description="Seleccioná uno de la lista para editar su perfil, sus roles y sus cursos." /></Card>}
         </div>
       </div>
 
-      {creating && <CreateUser roles={roles.data ?? []} onClose={() => setCreating(false)} onCreated={id => setSelected(id)} />}
+      {creating && <CreateUser roles={options} onClose={() => setCreating(false)} onCreated={id => setSelected(id)} />}
     </>
   );
 }
 
-function UserFields({ draft, setDraft, roles, photo }: { draft: Draft; setDraft: (update: (current: Draft) => Draft) => void; roles: Role[]; photo: string | null }) {
+function UserFields({ draft, setDraft, roles, photo }: { draft: Draft; setDraft: (update: (current: Draft) => Draft) => void; roles: RoleOption[]; photo: string | null }) {
   const { toast } = useFeedback();
   const { max_image_bytes } = useCatalog();
   const set = (name: keyof Draft) => (event: React.ChangeEvent<HTMLInputElement>) => setDraft(current => ({ ...current, [name]: event.target.value }));
-  const toggleRole = (code: string) => setDraft(current => ({ ...current, roles: current.roles.includes(code) ? current.roles.filter(role => role !== code) : [...current.roles, code] }));
+  // Un rol por persona: elegir uno reemplaza al anterior.
+  const chooseRole = (code: string) => setDraft(current => ({ ...current, roles: [code] }));
   const pick = async (file: File) => {
     try { const data = await imageToDataUrl(file, max_image_bytes, PHOTO_SIDE); setDraft(current => ({ ...current, photo_data: data })); } catch (reason) { toast.error(reason); }
   };
@@ -84,21 +105,26 @@ function UserFields({ draft, setDraft, roles, photo }: { draft: Draft; setDraft:
       <Field label="Legajo"><input className="input" value={draft.legajo} onChange={set('legajo')} /></Field>
       <Field label="Foto"><ImagePicker round label="Subir foto" value={photo} onPick={pick} onClear={() => setDraft(current => ({ ...current, photo_data: '' }))} /></Field>
       <div className="field span-2">
-        <span className="field-label">Roles</span>
-        <div className="choice-row">
-          {roles.map(role => (
-            <button key={role.code} type="button" className={`choice${draft.roles.includes(role.code) ? ' is-active' : ''}`} aria-pressed={draft.roles.includes(role.code)} title={role.description ?? undefined} onClick={() => toggleRole(role.code)}>
-              {draft.roles.includes(role.code) && <Icon name="check" size={14} />}{role.code}
-            </button>
-          ))}
+        <span className="field-label">Rol</span>
+        <div className="role-picker" role="radiogroup" aria-label="Rol">
+          {roles.map(role => {
+            const active = draft.roles.includes(role.code);
+            return (
+              <button key={role.code} type="button" role="radio" aria-checked={active} className={`role-option${active ? ' is-active' : ''}`} onClick={() => chooseRole(role.code)}>
+                <span className="role-option-head"><Icon name={active ? 'check' : 'shield'} size={15} /><strong>{role.label}</strong></span>
+                <small>{role.summary}</small>
+              </button>
+            );
+          })}
         </div>
-        <span className="field-hint">{roles.filter(role => draft.roles.includes(role.code)).map(role => `${role.code}: ${role.description}`).join(' · ') || 'Sin roles, el usuario no puede operar ningún módulo.'}</span>
+        {!draft.roles.length && <span className="field-hint">Sin rol: el usuario no puede operar ningún módulo.</span>}
+        {draft.roles.length > 1 && <span className="field-hint">Tiene varios roles ({draft.roles.map(roleLabel).join(', ')}). Elegí uno para dejarle solo ese.</span>}
       </div>
     </>
   );
 }
 
-function CreateUser({ roles, onClose, onCreated }: { roles: Role[]; onClose: () => void; onCreated: (id: number) => void }) {
+function CreateUser({ roles, onClose, onCreated }: { roles: RoleOption[]; onClose: () => void; onCreated: (id: number) => void }) {
   const { toast } = useFeedback();
   const [draft, setDraft] = useState<Draft>(blankUser);
   const [busy, setBusy] = useState(false);
@@ -133,12 +159,12 @@ function CreateUser({ roles, onClose, onCreated }: { roles: Role[]; onClose: () 
   );
 }
 
-function UserDetail({ userId, roles, onDeleted }: { userId: number; roles: Role[]; onDeleted: () => void }) {
+function UserDetail({ userId, roles, onDeleted }: { userId: number; roles: RoleOption[]; onDeleted: () => void }) {
   const detail = useApi<Detail>(`/admin/user-detail?user_id=${userId}`);
   return <Async query={detail}>{data => <UserEditor detail={data} roles={roles} onDeleted={onDeleted} />}</Async>;
 }
 
-function UserEditor({ detail, roles, onDeleted }: { detail: Detail; roles: Role[]; onDeleted: () => void }) {
+function UserEditor({ detail, roles, onDeleted }: { detail: Detail; roles: RoleOption[]; onDeleted: () => void }) {
   const { user: me } = useAuth();
   const { toast, confirm } = useFeedback();
   const { user, courses } = detail;

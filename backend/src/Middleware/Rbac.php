@@ -32,6 +32,25 @@ function user_has_role(array $user, string $role): bool {
  *  - AYUDANTE: edición acotada (TPs y conformidad de grupos).
  */
 const ROLES_COURSE_FULL = ['GURU', 'SENIOR'];
+/** Roles que el sistema conoce, de mayor a menor alcance, con su descripción por defecto. */
+const KNOWN_ROLES = [
+  'GURU' => 'Administrador funcional total',
+  'SENIOR' => 'Acceso total en sus cursos, sin administración de usuarios ni cursos',
+  'SEMISENIOR' => 'Carga y edición del curso, sin calificación final',
+  'AYUDANTE' => 'Operaciones acotadas',
+];
+
+/**
+ * Crea los roles conocidos que falten en la tabla `roles` (no toca los existentes ni a los usuarios).
+ * Así se pueden asignar aunque la base sea anterior a algún rol nuevo.
+ */
+function ensure_known_roles(PDO $pdo): void {
+  static $done = false;
+  if ($done) return;
+  $st = $pdo->prepare('INSERT IGNORE INTO roles (code, description) VALUES (?, ?)');
+  foreach (KNOWN_ROLES as $code => $description) $st->execute([$code, $description]);
+  $done = true;
+}
 const ROLES_COURSE_EDIT = ['GURU', 'SENIOR', 'SEMISENIOR'];
 
 /** Requiere que $user tenga alguno de $allowed. */

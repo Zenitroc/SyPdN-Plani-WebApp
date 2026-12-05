@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useFeedback } from '../context/FeedbackContext';
 import { api, errorMessage } from '../lib/api';
 import { fullName, imageToDataUrl } from '../lib/format';
+import { roleLabel } from '../lib/permissions';
 import { invalidate } from '../lib/query';
 
 const MIN_PASSWORD = 8;
@@ -91,7 +92,7 @@ export default function ProfilePage() {
           </div>
           <h2>{name}</h2>
           <p className="muted">@{user?.username}</p>
-          <div className="profile-roles">{user?.roles.map(role => <span key={role} title={roleDescription(role)}><Badge tone="brand" icon="shield">{role}</Badge></span>)}</div>
+          <div className="profile-roles">{user?.roles.map(role => <span key={role} title={roleDescription(role)}><Badge tone="brand" icon="shield">{roleLabel(role)}</Badge></span>)}</div>
           <ul className="profile-facts">
             <li><Icon name="mail" size={15} /><span>{user?.email || 'Sin email institucional'}</span></li>
             {user?.roles[0] && roleDescription(user.roles[0]) && <li><Icon name="info" size={15} /><span>{roleDescription(user.roles[0])}</span></li>}

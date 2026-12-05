@@ -56,7 +56,7 @@ Un usuario nuevo (o con la contraseña reseteada) entra con su nombre de usuario
 | Pantalla | Ruta | Qué permite |
 | --- | --- | --- |
 | Cursos | `/app/admin/courses` | Alta, edición y eliminación de cursos (código, nombre, comisión, enlace de planificación, activo) y asignación de docentes. |
-| Usuarios | `/app/admin/users` | Alta, edición y eliminación de cuentas, roles, foto, reseteo de contraseña y cursos asignados. |
+| Usuarios | `/app/admin/users` | Alta, edición y eliminación de cuentas, foto, reseteo de contraseña y cursos asignados. Filtro por rol en la lista y selector de rol (uno por persona) con lo que permite cada uno; los roles conocidos se crean solos en la base si faltan. |
 | Todos los estudiantes | `/app/admin/students` | Padrón consolidado de todos los cursos, con búsqueda y exportación. |
 
 ## Cuenta

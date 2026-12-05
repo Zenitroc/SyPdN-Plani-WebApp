@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { fullName } from '../lib/format';
 import { HOME_PATH, NAV, PROFILE_PATH, navItemByPath } from '../lib/nav';
+import { roleLabel } from '../lib/permissions';
 
 const COLLAPSED_KEY = 'spn_sidebar_collapsed';
 const APP_NAME = 'PolliWeb';
@@ -57,11 +58,11 @@ export function AppLayout() {
   }, []);
 
   const displayName = fullName(user) || user?.username || 'Usuario';
-  const roleLabel = user?.roles.join(' · ') || 'Sin rol';
+  const roleText = user?.roles.map(roleLabel).join(' · ') || 'Sin rol';
   const themeLabel = theme === 'dark' ? 'Modo claro' : 'Modo oscuro';
   const userMenu = (close: () => void) => (
     <>
-      <div className="menu-header"><strong>{displayName}</strong><small>{roleLabel}</small></div>
+      <div className="menu-header"><strong>{displayName}</strong><small>{roleText}</small></div>
       <MenuItem icon="user" onClick={() => { close(); navigate(PROFILE_PATH); }}>Mi perfil</MenuItem>
       <hr />
       <MenuItem icon="logout" tone="danger" onClick={() => { close(); logout(); }}>Cerrar sesión</MenuItem>
@@ -99,7 +100,7 @@ export function AppLayout() {
             <Menu align="start" side="top" trigger={props => (
               <button type="button" className="sidebar-user" {...props} aria-haspopup="menu" title={collapsed ? displayName : undefined}>
                 <Avatar name={displayName} src={user?.photo_url} size={34} />
-                <span className="sidebar-user-text"><strong>{displayName}</strong><small>{roleLabel}</small></span>
+                <span className="sidebar-user-text"><strong>{displayName}</strong><small>{roleText}</small></span>
                 <Icon name="chevron-down" size={15} className="flip" />
               </button>
             )}>{userMenu}</Menu>

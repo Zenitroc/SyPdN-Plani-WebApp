@@ -4,6 +4,7 @@ function register_user_admin_routes(): void {
     $pdo = db();
     $u = auth_user();
     require_role($u, ['GURU']);
+    ensure_known_roles($pdo);
     $q = $pdo->query('SELECT id, code, description FROM roles ORDER BY id');
     json_ok($q->fetchAll());
   });
@@ -134,6 +135,7 @@ function register_user_admin_routes(): void {
     $roleCodes = array_values(array_filter(array_map('strval', (array)$roles)));
     if ($roleCodes) {
       $placeholders = implode(',', array_fill(0, count($roleCodes), '?'));
+      ensure_known_roles($pdo);
       $rs = $pdo->prepare("SELECT id FROM roles WHERE code IN ($placeholders)");
       $rs->execute($roleCodes);
       $roleIds = array_map('intval', array_column($rs->fetchAll(), 'id'));
@@ -243,7 +245,8 @@ function register_user_admin_routes(): void {
       $roleCodes = array_values(array_filter(array_map('strval', (array)$in['roles'])));
       if ($roleCodes) {
         $placeholders = implode(',', array_fill(0, count($roleCodes), '?'));
-        $rs = $pdo->prepare("SELECT id FROM roles WHERE code IN ($placeholders)");
+        ensure_known_roles($pdo);
+      $rs = $pdo->prepare("SELECT id FROM roles WHERE code IN ($placeholders)");
         $rs->execute($roleCodes);
         $roleIds = array_map('intval', array_column($rs->fetchAll(), 'id'));
         foreach ($roleIds as $roleId) {

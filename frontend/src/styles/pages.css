@@ -293,7 +293,7 @@
 
 .split { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .split-list { position: sticky; top: calc(var(--topbar-height) + 16px); display: flex; flex-direction: column; max-height: calc(100vh - var(--topbar-height) - 40px); }
-.split-search { padding: 14px; border-bottom: 1px solid var(--border); }
+.split-search { display: grid; gap: 8px; padding: 14px; border-bottom: 1px solid var(--border); }
 .split-search .search-input { max-width: none; }
 .split-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; animation: rise-in var(--normal) var(--ease) both; }
 .pick-list { margin: 0; padding: 6px; overflow-y: auto; list-style: none; }
@@ -375,3 +375,13 @@
   .release-items { padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .release-mascot { animation: none; } }
+
+/* ---------- Selector de rol (Administración → Usuarios) ---------- */
+.role-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.role-option { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text-2); text-align: left; transition: border-color var(--fast) ease, background-color var(--fast) ease, transform var(--fast) var(--ease); }
+.role-option:hover { border-color: var(--brand-400); }
+.role-option:active { transform: scale(0.98); }
+.role-option-head { display: flex; align-items: center; gap: 6px; color: var(--text); }
+.role-option small { font-size: 0.8rem; line-height: 1.35; color: var(--muted); }
+.role-option.is-active { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 1px var(--primary) inset; }
+.role-option.is-active .role-option-head { color: var(--primary-text); }
