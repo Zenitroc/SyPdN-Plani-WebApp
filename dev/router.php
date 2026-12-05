@@ -15,6 +15,7 @@ function dev_content_type(string $file): string {
     'css' => 'text/css; charset=utf-8',
     'js', 'mjs' => 'application/javascript; charset=utf-8',
     'json', 'map' => 'application/json; charset=utf-8',
+    'webmanifest' => 'application/manifest+json; charset=utf-8',
     'html' => 'text/html; charset=utf-8',
     'txt' => 'text/plain; charset=utf-8',
     'svg' => 'image/svg+xml',

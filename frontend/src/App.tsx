@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { InstallPrompt } from './components/InstallPrompt';
 import { EmptyState, ErrorState, TableSkeleton } from './components/ui';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CourseProvider, useCourse } from './context/CourseContext';
@@ -82,6 +83,7 @@ export default function App() {
         <FeedbackProvider>
           <AuthProvider>
             <AppRoutes />
+            <InstallPrompt />
           </AuthProvider>
         </FeedbackProvider>
       </BrowserRouter>
