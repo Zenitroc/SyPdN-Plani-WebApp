@@ -157,6 +157,7 @@ function register_notas_finales_routes(): void
         'status' => $s['status'],
         'apellido' => $s['apellido'],
         'nombre' => $s['nombre'],
+        'legajo' => $s['legajo'],
         'group_id' => $s['group_id'],
         'group_no' => $s['group_no'],
         'observaciones' => $s['observaciones'],

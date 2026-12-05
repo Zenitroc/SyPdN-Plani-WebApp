@@ -84,10 +84,17 @@ export default function FinalsPage() {
     rows.map(row => [row.course_id_seq, row.apellido, row.nombre, row.group_no, ...owed(row).map(topics => topics.join(' ') || 'AP'), percent(row.tps_1c), percent(row.tps_2c),
       row.final_deserto ? conditionLabel(ABSENT) : row.final_grade, conditionLabel(conditionOf(row)), Number(row.siu_loaded) ? 'Sí' : 'No', row.observaciones]));
 
-  /** Planilla para cargar en la plataforma: una sola columna, "<legajo>: <nota>", sin encabezado. */
+  /** Solo quienes tienen nota final numérica (sin ausentes ni vacíos), con su legajo. */
+  const graded = (rows: Row[]) => rows.filter(row => row.final_grade != null && !Number(row.final_deserto))
+    .map(row => ({ legajo: (row.legajo ?? '').trim(), grade: Number(row.final_grade) }));
+
+  /** Excel con dos columnas: Legajo y Nota final. */
   const exportXlsx = (rows: Row[]) => downloadXlsx(`notas-finales-${slug(course!.name)}`,
-    rows.filter(row => row.final_grade != null && !Number(row.final_deserto))
-      .map(row => [`${(row.legajo ?? '').trim()}: ${Number(row.final_grade)}`]), 'Notas finales');
+    [['Legajo', 'Nota final'], ...graded(rows).map(({ legajo, grade }) => [/^[1-9]\d*$/.test(legajo) ? Number(legajo) : legajo, grade])], 'Notas finales');
+
+  /** Formato SIU: una sola columna "<legajo>: <nota>", sin encabezado. */
+  const exportSiu = (rows: Row[]) => downloadXlsx(`notas-siu-${slug(course!.name)}`,
+    graded(rows).map(({ legajo, grade }) => [`${legajo}: ${grade}`]), 'Notas SIU');
 
   return (
     <>
@@ -95,6 +102,7 @@ export default function FinalsPage() {
         actions={query.data && (
           <>
             <Button variant="secondary" icon="download" onClick={() => exportXlsx(query.data!.students)}>Descargar notas (Excel)</Button>
+            <Button variant="secondary" icon="download" onClick={() => exportSiu(query.data!.students)}>Exportar formato SIU</Button>
             <Button variant="secondary" icon="download" onClick={() => exportCsv(query.data!.students)}>Exportar a Excel (CSV)</Button>
           </>
         )} />

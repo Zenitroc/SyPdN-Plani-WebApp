@@ -121,7 +121,7 @@ Este documento resume las funcionalidades y mejoras más relevantes incorporadas
 - **Permisos al instante:** la API lee los roles de la base en cada pedido, así un cambio de rol rige sin esperar a que la persona vuelva a iniciar sesión.
 - **Nota de cada tema:** cuenta la última instancia rendida aunque la nota baje. Un ausente o un no entregado no pisa un tema ya aprobado.
 - **TPs al 60%:** se muestran en verde y cuentan como aprobados.
-- **Formato SIU:** *Descargar notas (Excel)* en Calificación final genera una columna `legajo: nota`.
+- **Formato SIU:** *Exportar formato SIU* en Calificación final genera una columna `legajo: nota`; *Descargar notas (Excel)* sigue con Legajo y Nota final en dos columnas.
 - **Novedades:** tarjeta destacada con las notas de versión y aviso al iniciar sesión hasta el 1 de enero de 2027.
 
 **Comparado con antes:** el Senior veía la calificación final pero no podía marcar el SIU ni borrar; ahora hay un escalón intermedio y el Senior maneja su curso completo. Antes se tomaba la mejor nota de cada tema; ahora la última.
