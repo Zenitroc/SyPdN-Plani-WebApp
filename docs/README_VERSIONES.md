@@ -73,5 +73,5 @@ Este documento resume que incorporo cada version de la plataforma, desde la prim
 - Los roles se leen de la base en cada pedido: un cambio de rol rige sin volver a iniciar sesión.
 - Parciales: vale la última nota rendida de cada tema; un ausente o no entregado no pisa un tema aprobado.
 - TPs al 60% se consideran aprobados.
-- Descarga de notas finales en Excel con formato `legajo: nota` para el SIU.
+- Descarga de notas finales en Excel con formato `legajo:nota` para el SIU.
 - Notas de versión destacadas en Novedades y aviso al iniciar sesión.

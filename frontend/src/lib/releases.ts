@@ -24,7 +24,7 @@ export const RELEASES: Release[] = [
     items: [
       { icon: 'users', title: 'Nuevo rol: SemiSenior', text: 'Carga y edita todo el curso (estudiantes, grupos, TPs, parciales y asistencia), pero no ve la calificación final ni borra estudiantes. Quienes eran Senior pasan a SemiSenior.' },
       { icon: 'shield', title: 'Senior con acceso completo a su curso', text: 'En los cursos que tiene asignados puede hacer lo mismo que el Gurú: borrar estudiantes, poner la nota final, marcar la carga en el SIU, cambiar la planificación y el color del curso. Crear o editar usuarios y cursos sigue siendo del Gurú.' },
-      { icon: 'download', title: 'Nuevo formato para el SIU', text: 'En Calificación final, el botón “Exportar” ahora despliega las opciones: “Formato SIU” genera una fila por estudiante, “legajo: nota”, lista para cargar en la plataforma; también está la planilla completa en Excel (.xlsx) o CSV, ahora con el legajo.' },
+      { icon: 'download', title: 'Nuevo formato para el SIU', text: 'En Calificación final, el botón “Exportar” ahora despliega las opciones: “Formato SIU” genera una fila por estudiante, “legajo:nota”, lista para cargar en la plataforma; también está la planilla completa en Excel (.xlsx) o CSV, ahora con el legajo.' },
       { icon: 'exam', title: 'Vale la última nota de cada tema', text: 'Si en un recuperatorio la nota baja, queda la nueva. La excepción: un ausente o un “no entregó” no pisa un tema que ya estaba aprobado.' },
       { icon: 'check', title: 'TPs al 60% aprobados', text: 'Un 60% de TPs aprobados ahora se ve en verde y cuenta como aprobado en Calificación final.' },
     ],

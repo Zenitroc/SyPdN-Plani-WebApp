@@ -87,9 +87,9 @@ export default function FinalsPage() {
   const exportCsv = (rows: Row[]) => downloadCsv(`cierre-${slug(course!.name)}`, closingHeaders, closingRows(rows));
   const exportXlsx = (rows: Row[]) => downloadXlsx(`cierre-${slug(course!.name)}`, [closingHeaders, ...closingRows(rows)], 'Calificación final');
 
-  /** Formato SIU: una sola columna "<legajo>: <nota>", sin encabezado; solo quienes tienen nota numérica. */
+  /** Formato SIU: una sola columna "<legajo>:<nota>", sin encabezado; solo quienes tienen nota numérica. */
   const exportSiu = (rows: Row[]) => downloadXlsx(`notas-siu-${slug(course!.name)}`,
-    rows.filter(row => row.final_grade != null && !Number(row.final_deserto)).map(row => [`${(row.legajo ?? '').trim()}: ${Number(row.final_grade)}`]), 'Notas SIU');
+    rows.filter(row => row.final_grade != null && !Number(row.final_deserto)).map(row => [`${(row.legajo ?? '').trim()}:${Number(row.final_grade)}`]), 'Notas SIU');
 
   return (
     <>
@@ -100,7 +100,7 @@ export default function FinalsPage() {
               <>
                 <MenuItem icon="download" onClick={() => { close(); exportXlsx(query.data!.students); }}>Excel (.xlsx), planilla completa</MenuItem>
                 <MenuItem icon="download" onClick={() => { close(); exportCsv(query.data!.students); }}>CSV, planilla completa</MenuItem>
-                <MenuItem icon="upload" onClick={() => { close(); exportSiu(query.data!.students); }}>Formato SIU (legajo: nota)</MenuItem>
+                <MenuItem icon="upload" onClick={() => { close(); exportSiu(query.data!.students); }}>Formato SIU (legajo:nota)</MenuItem>
               </>
             )}
           </Menu>
