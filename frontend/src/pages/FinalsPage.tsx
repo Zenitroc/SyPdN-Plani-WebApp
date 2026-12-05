@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '../components/Icon';
-import { Async, Badge, Button, Card, Check, EmptyState, PageHeader, SearchInput, Segmented, Switch, cx } from '../components/ui';
+import { Async, Badge, Button, Card, Check, EmptyState, Menu, MenuItem, PageHeader, SearchInput, Segmented, Switch, cx } from '../components/ui';
 import { useCatalog } from '../context/catalog';
 import { useAuth } from '../context/AuthContext';
 import { useCourse } from '../context/CourseContext';
@@ -79,32 +79,31 @@ export default function FinalsPage() {
 
   const conditionLabel = (code: string | null) => (code ? catalog.final.conditions[code] ?? code : '—');
 
-  const exportCsv = (rows: Row[]) => downloadCsv(`cierre-${slug(course!.name)}`,
-    ['ID', 'Apellido', 'Nombre', 'Grupo', ...catalog.partials.map(item => `Adeuda ${item.number}°P`), 'TPs 1C', 'TPs 2C', 'Calificación final', 'Condición', 'Cargado en SIU', 'Observaciones'],
-    rows.map(row => [row.course_id_seq, row.apellido, row.nombre, row.group_no, ...owed(row).map(topics => topics.join(' ') || 'AP'), percent(row.tps_1c), percent(row.tps_2c),
-      row.final_deserto ? conditionLabel(ABSENT) : row.final_grade, conditionLabel(conditionOf(row)), Number(row.siu_loaded) ? 'Sí' : 'No', row.observaciones]));
+  /** Planilla completa de cierre: la misma para CSV y Excel. */
+  const closingHeaders = ['ID', 'Apellido', 'Nombre', 'Legajo', 'Grupo', ...catalog.partials.map(item => `Adeuda ${item.number}°P`), 'TPs 1C', 'TPs 2C', 'Calificación final', 'Condición', 'Cargado en SIU', 'Observaciones'];
+  const closingRows = (rows: Row[]) => rows.map(row => [row.course_id_seq, row.apellido, row.nombre, row.legajo, row.group_no, ...owed(row).map(topics => topics.join(' ') || 'AP'), percent(row.tps_1c), percent(row.tps_2c),
+    row.final_deserto ? conditionLabel(ABSENT) : row.final_grade, conditionLabel(conditionOf(row)), Number(row.siu_loaded) ? 'Sí' : 'No', row.observaciones]);
 
-  /** Solo quienes tienen nota final numérica (sin ausentes ni vacíos), con su legajo. */
-  const graded = (rows: Row[]) => rows.filter(row => row.final_grade != null && !Number(row.final_deserto))
-    .map(row => ({ legajo: (row.legajo ?? '').trim(), grade: Number(row.final_grade) }));
+  const exportCsv = (rows: Row[]) => downloadCsv(`cierre-${slug(course!.name)}`, closingHeaders, closingRows(rows));
+  const exportXlsx = (rows: Row[]) => downloadXlsx(`cierre-${slug(course!.name)}`, [closingHeaders, ...closingRows(rows)], 'Calificación final');
 
-  /** Excel con dos columnas: Legajo y Nota final. */
-  const exportXlsx = (rows: Row[]) => downloadXlsx(`notas-finales-${slug(course!.name)}`,
-    [['Legajo', 'Nota final'], ...graded(rows).map(({ legajo, grade }) => [/^[1-9]\d*$/.test(legajo) ? Number(legajo) : legajo, grade])], 'Notas finales');
-
-  /** Formato SIU: una sola columna "<legajo>: <nota>", sin encabezado. */
+  /** Formato SIU: una sola columna "<legajo>: <nota>", sin encabezado; solo quienes tienen nota numérica. */
   const exportSiu = (rows: Row[]) => downloadXlsx(`notas-siu-${slug(course!.name)}`,
-    graded(rows).map(({ legajo, grade }) => [`${legajo}: ${grade}`]), 'Notas SIU');
+    rows.filter(row => row.final_grade != null && !Number(row.final_deserto)).map(row => [`${(row.legajo ?? '').trim()}: ${Number(row.final_grade)}`]), 'Notas SIU');
 
   return (
     <>
       <PageHeader eyebrow={course!.name} title="Calificación final" description="Cierre de cursada: estado de parciales y TPs, nota final, condición y carga en SIU."
         actions={query.data && (
-          <>
-            <Button variant="secondary" icon="download" onClick={() => exportXlsx(query.data!.students)}>Descargar notas (Excel)</Button>
-            <Button variant="secondary" icon="download" onClick={() => exportSiu(query.data!.students)}>Exportar formato SIU</Button>
-            <Button variant="secondary" icon="download" onClick={() => exportCsv(query.data!.students)}>Exportar a Excel (CSV)</Button>
-          </>
+          <Menu trigger={props => <Button variant="secondary" icon="download" {...props}>Exportar <Icon name="chevron-down" size={14} /></Button>}>
+            {close => (
+              <>
+                <MenuItem icon="download" onClick={() => { close(); exportXlsx(query.data!.students); }}>Excel (.xlsx), planilla completa</MenuItem>
+                <MenuItem icon="download" onClick={() => { close(); exportCsv(query.data!.students); }}>CSV, planilla completa</MenuItem>
+                <MenuItem icon="upload" onClick={() => { close(); exportSiu(query.data!.students); }}>Formato SIU (legajo: nota)</MenuItem>
+              </>
+            )}
+          </Menu>
         )} />
 
       <div className="toolbar">
