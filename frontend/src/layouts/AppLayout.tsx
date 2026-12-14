@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { CommandPalette } from '../components/CommandPalette';
+import { ClosedCourseBanner } from '../components/ClosedCourseBanner';
 import { CourseSwitcher } from '../components/CourseSwitcher';
 import { ReleasePopup } from '../components/ReleaseNotes';
 import { Icon } from '../components/Icon';
@@ -137,6 +138,7 @@ export function AppLayout() {
         <main className="content">
           {/* La clave por ruta reinicia la animación de entrada en cada navegación. */}
           <div className="page" key={location.pathname}>
+            {current?.needsCourse && <ClosedCourseBanner />}
             <Suspense fallback={<TableSkeleton rows={8} />}>
               <Outlet />
             </Suspense>

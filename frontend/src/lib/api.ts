@@ -70,6 +70,28 @@ export async function request<T = any>(path: string, options: RequestOptions = {
   return (payload && typeof payload === 'object' && !Array.isArray(payload) && 'data' in payload ? payload.data : payload) as T;
 }
 
+/** Descarga un archivo de la API (necesita el token, por eso no alcanza con un enlace). */
+export async function download(path: string, filename: string): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${session.token}` } });
+  } catch {
+    throw new ApiError('No se pudo conectar con el servidor. Revisá tu conexión.', 0);
+  }
+  if (!response.ok) {
+    let raw = '';
+    try { raw = (await response.json())?.error ?? ''; } catch { /* sin cuerpo JSON */ }
+    if (response.status === 401) { session.clear(); window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT)); }
+    throw new ApiError(friendlyMessage(response.status, raw), response.status);
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export const api = {
   get: <T = any>(path: string) => request<T>(path),
   post: <T = any>(path: string, body: unknown = {}) => request<T>(path, { method: 'POST', body }),

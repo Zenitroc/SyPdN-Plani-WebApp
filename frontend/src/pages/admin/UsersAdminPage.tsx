@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
-import { Async, Avatar, Badge, Button, Card, EmptyState, Field, IconButton, ImagePicker, Modal, PageHeader, SearchInput } from '../../components/ui';
+import { Async, Avatar, Badge, Button, Card, EmptyState, Field, IconButton, ImagePicker, Modal, PageHeader, SearchInput, Tabs } from '../../components/ui';
+import { AuditPanel } from './AuditPanel';
 import { useCatalog } from '../../context/catalog';
 import { useAuth } from '../../context/AuthContext';
 import { useFeedback } from '../../context/FeedbackContext';
@@ -28,6 +29,25 @@ const roleOptions = (fromDb: Role[] | undefined): RoleOption[] => [
 ];
 
 export default function UsersAdminPage() {
+  const [tab, setTab] = useState<'users' | 'audit'>('users');
+  // "Ver actividad" desde un usuario abre la auditoría ya filtrada por esa persona.
+  const [auditUser, setAuditUser] = useState<number | null>(null);
+  const viewActivity = (userId: number) => { setAuditUser(userId); setTab('audit'); };
+
+  return (
+    <>
+      <Tabs<'users' | 'audit'> value={tab} onChange={setTab} tabs={[{ value: 'users', label: 'Usuarios', icon: 'users' }, { value: 'audit', label: 'Auditoría', icon: 'clock' }]} />
+      {tab === 'users' ? <UsersPanel onViewActivity={viewActivity} /> : (
+        <>
+          <PageHeader eyebrow="Administración" title="Auditoría" description="Quién hizo qué en la plataforma: altas, ediciones, bajas, calificaciones y cambios de acceso." />
+          <AuditPanel key={auditUser ?? 'all'} initialUserId={auditUser} />
+        </>
+      )}
+    </>
+  );
+}
+
+function UsersPanel({ onViewActivity }: { onViewActivity: (userId: number) => void }) {
   const users = useApi<AdminUser[]>('/admin/users');
   const roles = useApi<Role[]>('/admin/roles', { staleMs: 10 * 60_000 });
   const options = roleOptions(roles.data);
@@ -74,7 +94,7 @@ export default function UsersAdminPage() {
 
         <div className="split-detail">
           {selected
-            ? <UserDetail key={selected} userId={selected} roles={options} onDeleted={() => setSelected(null)} />
+            ? <UserDetail key={selected} userId={selected} roles={options} onDeleted={() => setSelected(null)} onViewActivity={() => onViewActivity(selected)} />
             : <Card><EmptyState icon="shield" title="Elegí un usuario" description="Seleccioná uno de la lista para editar su perfil, sus roles y sus cursos." /></Card>}
         </div>
       </div>
@@ -159,12 +179,12 @@ function CreateUser({ roles, onClose, onCreated }: { roles: RoleOption[]; onClos
   );
 }
 
-function UserDetail({ userId, roles, onDeleted }: { userId: number; roles: RoleOption[]; onDeleted: () => void }) {
+function UserDetail({ userId, roles, onDeleted, onViewActivity }: { userId: number; roles: RoleOption[]; onDeleted: () => void; onViewActivity: () => void }) {
   const detail = useApi<Detail>(`/admin/user-detail?user_id=${userId}`);
-  return <Async query={detail}>{data => <UserEditor detail={data} roles={roles} onDeleted={onDeleted} />}</Async>;
+  return <Async query={detail}>{data => <UserEditor detail={data} roles={roles} onDeleted={onDeleted} onViewActivity={onViewActivity} />}</Async>;
 }
 
-function UserEditor({ detail, roles, onDeleted }: { detail: Detail; roles: RoleOption[]; onDeleted: () => void }) {
+function UserEditor({ detail, roles, onDeleted, onViewActivity }: { detail: Detail; roles: RoleOption[]; onDeleted: () => void; onViewActivity: () => void }) {
   const { user: me } = useAuth();
   const { toast, confirm } = useFeedback();
   const { user, courses } = detail;
@@ -225,6 +245,7 @@ function UserEditor({ detail, roles, onDeleted }: { detail: Detail; roles: RoleO
     <>
       <Card title="Perfil y permisos" actions={<>
         {Boolean(user.must_change_password) && <Badge tone="warning" icon="key">Debe cambiar su contraseña</Badge>}
+        <Button variant="ghost" size="sm" icon="clock" onClick={onViewActivity}>Ver actividad</Button>
         {!isSelf && <IconButton icon="trash" label="Eliminar usuario" className="is-danger" onClick={remove} />}
       </>}>
         <form className="form-grid" onSubmit={submit}>

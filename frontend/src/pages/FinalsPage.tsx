@@ -40,6 +40,7 @@ export default function FinalsPage() {
   const [detail, setDetail] = useState(false);
   const { flash, isSaved } = useSavedFlash();
   const canSiu = can('finals.siu');
+  const canEdit = can('finals.edit');
   const grades = Array.from({ length: catalog.final.max - catalog.final.min + 1 }, (_, index) => catalog.final.min + index);
 
   const patch = (id: number, change: Partial<Row>) =>
@@ -171,7 +172,7 @@ export default function FinalsPage() {
                               ))}
                               <td className={cx('center', isSaved(`final-${row.enrollment_id}`) && 'is-saved')}>
                                 <select className={`grade grade-${condition ? (condition === 'PROMOCIONA' ? 'top' : condition === 'FIRMA' ? 'pass' : 'fail') : 'empty'}`} aria-label={`Nota final de ${row.apellido}`}
-                                  value={row.final_deserto ? ABSENT : row.final_grade ?? ''} onChange={event => saveFinal(row, event.target.value)}>
+                                  value={row.final_deserto ? ABSENT : row.final_grade ?? ''} disabled={!canEdit} onChange={event => saveFinal(row, event.target.value)}>
                                   <option value="">—</option>
                                   <option value={ABSENT}>{conditionLabel(ABSENT)}</option>
                                   {grades.map(grade => <option key={grade} value={grade}>{grade}</option>)}
@@ -182,7 +183,7 @@ export default function FinalsPage() {
                                 {canSiu ? <Check tone="success" label={`${row.apellido} cargado en SIU`} checked={loaded} onChange={checked => saveSiu(row, checked)} /> : loaded ? <Badge tone="success" icon="check">Sí</Badge> : <span className="muted">—</span>}
                               </td>
                               <td className={cx('col-note', isSaved(`note-${row.enrollment_id}`) && 'is-saved')}>
-                                <input className="input input-sm" aria-label={`Observaciones de ${row.apellido}`} defaultValue={row.observaciones ?? ''} placeholder="Agregar…"
+                                <input className="input input-sm" aria-label={`Observaciones de ${row.apellido}`} defaultValue={row.observaciones ?? ''} placeholder={canEdit ? 'Agregar…' : ''} readOnly={!canEdit}
                                   onBlur={event => saveNote(row, event.target.value.trim())} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
                               </td>
                             </tr>

@@ -29,6 +29,9 @@ final class Router
             }
             if (!$public) {
                 auth_require();
+                if (!in_array($method, ['GET', 'HEAD'], true)) {
+                    audit_begin($method, $path);
+                }
             }
             try {
                 $handler($params);

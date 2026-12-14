@@ -19,13 +19,26 @@ export const CAPABILITIES = {
   'planning.edit': COURSE_FULL,
   'news.edit': ['GURU'],
   'courses.color': COURSE_FULL,
+  'courses.close': COURSE_FULL,
+  'finals.edit': COURSE_FULL,
   admin: ['GURU'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type Capability = keyof typeof CAPABILITIES;
 
-export const hasCapability = (roles: readonly string[] | undefined, capability: Capability): boolean =>
-  (CAPABILITIES[capability] as readonly string[]).some(role => roles?.includes(role));
+/**
+ * Lo que deja de poder hacerse en un curso cerrado (queda en solo lectura). El Gurú no queda
+ * alcanzado, igual que en la API; cerrar y reabrir siguen disponibles.
+ */
+export const LOCKED_WHEN_CLOSED: readonly Capability[] = [
+  'students.edit', 'students.delete', 'groups.edit', 'groups.conformity', 'assignments.edit', 'partials.edit',
+  'attendance.close', 'finals.edit', 'finals.siu', 'planning.edit', 'courses.color',
+];
+
+export const hasCapability = (roles: readonly string[] | undefined, capability: Capability, courseClosed = false): boolean => {
+  if (courseClosed && !roles?.includes('GURU') && LOCKED_WHEN_CLOSED.includes(capability)) return false;
+  return (CAPABILITIES[capability] as readonly string[]).some(role => roles?.includes(role));
+};
 
 /** Los roles con acceso total ven todos los cursos, no solo los asignados. */
 export const seesAllCourses = (roles: readonly string[] | undefined): boolean => hasCapability(roles, 'admin');

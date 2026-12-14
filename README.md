@@ -6,6 +6,9 @@ Sistema de gestión de cursos: padrón de estudiantes, grupos, trabajos práctic
 
 - **Front:** SPA de cliente pesado en React + TypeScript + Vite (`frontend/`). Toda la interfaz corre en el navegador y solo habla con la API bajo `/api`.
 - **API:** PHP 8.2+ con PDO sobre MySQL/MariaDB (`backend/`), autenticación JWT y roles (GURU, SENIOR, SEMISENIOR, AYUDANTE; ver `backend/src/Middleware/Rbac.php`).
+  - **Cursos cerrados:** un curso cerrado (Gurú o Senior) queda oculto y en solo lectura; la API rechaza con 423 cualquier modificación salvo del Gurú (`ensure_course_access`, `Middleware/CourseGuard.php`). El año del curso es opcional (`courses.year`).
+  - **Auditoría:** todo pedido POST exitoso se registra en `audit_log` (`Infrastructure/Audit/Audit.php`); el Gurú la consulta en Usuarios > Auditoría.
+  - **Respaldos:** volcado SQL comprimido guardado en `BACKUP_DIR` (por defecto `backend/storage/backups`, conservando los últimos `BACKUP_KEEP`, 30 por defecto). Conviene que `BACKUP_DIR` apunte a un volumen persistente.
 
 ```
 frontend/

@@ -14,6 +14,22 @@ final class CourseService
         return $this->courses->forUser((int) $user['id']);
     }
 
+    /** Cierra (oculta y deja en solo lectura) o reabre un curso. Gurú, o Senior en sus cursos. */
+    public function setClosed(array $user, int $courseId, bool $closed): Course
+    {
+        require_role($user, ROLES_COURSE_FULL);
+        ensure_course_access($courseId, true);
+        $course = $this->courses->find($courseId);
+        if ($course === null) json_error('Curso no encontrado', 404);
+        $this->courses->setClosed($courseId, $closed, (int) $user['id']);
+        audit_note([
+            'summary' => ($closed ? 'Cerró y ocultó' : 'Reabrió') . ' el curso ' . $course->name,
+            'action' => $closed ? 'Cierre' : 'Reapertura',
+            'course_id' => $courseId,
+        ]);
+        return $this->courses->find($courseId);
+    }
+
     public function getFor(array $user, int $courseId): Course
     {
         ensure_course_access($courseId);

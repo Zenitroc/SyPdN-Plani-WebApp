@@ -50,6 +50,7 @@ export const NAV: NavSection[] = [
     items: [
       { key: 'admin-courses', path: '/app/admin/courses', label: 'Cursos', icon: 'settings', description: 'Alta de cursos y asignación de docentes', capability: 'admin' },
       { key: 'admin-users', path: '/app/admin/users', label: 'Usuarios', icon: 'shield', description: 'Cuentas, roles y accesos', capability: 'admin' },
+      { key: 'admin-backups', path: '/app/admin/backups', label: 'Respaldos', icon: 'archive', description: 'Copias de seguridad de la base de datos', capability: 'admin' },
       { key: 'admin-students', path: '/app/admin/students', label: 'Todos los estudiantes', icon: 'globe', description: 'Padrón consolidado de todos los cursos', capability: 'admin' },
     ],
   },

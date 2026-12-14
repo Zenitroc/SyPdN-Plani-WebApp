@@ -10,24 +10,28 @@ if (!function_exists('db_one')) {
   }
 }
 
-function db(): PDO
+/** Abre una conexión nueva (los respaldos usan una propia para recorrer tablas grandes sin cargarlas en memoria). */
+function db_connect(array $extraOptions = []): PDO
 {
-  static $pdo = null;
-
-
-
-  if ($pdo)
-    return $pdo;
-
   $host = getenv('DB_HOST') ?: 'localhost';
   $name = getenv('DB_NAME') ?: 'spn';
   $user = getenv('DB_USER') ?: 'root';
   $pass = getenv('DB_PASS') ?: '';
   $dsn = "mysql:host=$host;dbname=$name;charset=utf8mb4";
 
-  $pdo = new PDO($dsn, $user, $pass, [
+  return new PDO($dsn, $user, $pass, $extraOptions + [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
   ]);
+}
+
+function db(): PDO
+{
+  static $pdo = null;
+
+  if ($pdo)
+    return $pdo;
+
+  $pdo = db_connect();
   return $pdo;
 }

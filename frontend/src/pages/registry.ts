@@ -14,6 +14,7 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   finals: lazy(() => import('./FinalsPage')),
   'admin-courses': lazy(() => import('./admin/CoursesAdminPage')),
   'admin-users': lazy(() => import('./admin/UsersAdminPage')),
+  'admin-backups': lazy(() => import('./admin/BackupsPage')),
   'admin-students': lazy(() => import('./admin/GlobalStudentsPage')),
   profile: lazy(() => import('./ProfilePage')),
 };

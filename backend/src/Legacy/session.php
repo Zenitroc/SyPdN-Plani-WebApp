@@ -39,6 +39,17 @@ function register_session_routes(): void {
       'course_ids'=> $course_ids
     ], getenv('JWT_SECRET') ?: 'CAMBIA_ESTE_SECRETO_LARGO', $jwtExpSeconds);
 
+    audit_write([
+      'user_id' => (int)$u['id'],
+      'user_roles' => implode(',', $roles),
+      'entity' => 'Sesión',
+      'action' => 'Inicio de sesión',
+      'summary' => 'Inició sesión',
+      'method' => 'POST',
+      'path' => '/api/auth/login',
+      'status' => 200,
+    ], $pdo);
+
     json_ok(['token'=>$token, 'user'=>[
       'id'=>(int)$u['id'],
       'name'=>$u['name'],
@@ -169,7 +180,7 @@ function register_session_routes(): void {
     $in = read_json();
     $courseId = (int)($in['course_id'] ?? 0);
     if ($courseId <= 0) json_error('course_id requerido', 422);
-    ensure_course_access($courseId);
+    ensure_course_access($courseId, true);
     json_ok(null, 204);
   });
 

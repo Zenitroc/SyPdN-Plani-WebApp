@@ -1,4 +1,18 @@
 <?php
+/** Datos de un usuario relevantes para la auditoría (sin contraseña ni foto). */
+function user_audit_snapshot(PDO $pdo, int $userId): ?array {
+  $row = db_one($pdo, 'SELECT name, last_name, username, email, personal_email, legajo, phone FROM users WHERE id=?', [$userId]);
+  if (!$row) return null;
+  $rs = $pdo->prepare('SELECT r.code FROM roles r JOIN user_roles ur ON ur.role_id=r.id WHERE ur.user_id=? ORDER BY r.code');
+  $rs->execute([$userId]);
+  $row['roles'] = implode(',', array_column($rs->fetchAll(), 'code'));
+  return $row;
+}
+
+function user_audit_label(?array $snapshot, int $userId): string {
+  return $snapshot ? trim(($snapshot['name'] ?? '') . ' ' . ($snapshot['last_name'] ?? '')) . ' (@' . $snapshot['username'] . ')' : "usuario #$userId";
+}
+
 function register_user_admin_routes(): void {
   route('GET', '/api/admin/roles', function (): void {
     $pdo = db();
@@ -151,6 +165,11 @@ function register_user_admin_routes(): void {
     $headers = "From: noreply@example.com\r\nContent-Type: text/plain; charset=\"utf-8\"";
     $sent = @mail($to, $subject, $body, $headers);
 
+    audit_note([
+      'summary' => "Creó al usuario $name $lastName (@$username)",
+      'entity_id' => $userId,
+      'details' => ['usuario' => user_audit_snapshot($pdo, $userId)],
+    ]);
     json_ok([
       'id' => $userId,
       'email_sent' => (bool)$sent,
@@ -165,6 +184,7 @@ function register_user_admin_routes(): void {
     $in = read_json();
     $userId = (int)($in['user_id'] ?? 0);
     if ($userId <= 0) json_error('user_id requerido', 422);
+    $before = user_audit_snapshot($pdo, $userId);
 
     $fields = [];
     $params = [];
@@ -262,6 +282,18 @@ function register_user_admin_routes(): void {
       $pdo->prepare('UPDATE users SET password_hash=?, must_change_password=1 WHERE id=?')->execute([$hash, $userId]);
     }
 
+    $after = user_audit_snapshot($pdo, $userId);
+    $changed = [];
+    foreach ($before ?? [] as $key => $value) {
+      if ((string)($after[$key] ?? '') !== (string)$value) $changed[] = $key;
+    }
+    if (array_key_exists('photo_data', $in)) $changed[] = 'foto';
+    if (!empty($in['reset_password'])) $changed[] = 'contraseña restablecida';
+    audit_note([
+      'summary' => 'Editó a ' . user_audit_label($after ?? $before, $userId) . ($changed ? ' (' . implode(', ', $changed) . ')' : ''),
+      'entity_id' => $userId,
+      'details' => ['antes' => $before, 'después' => $after, 'campos' => $changed],
+    ]);
     json_ok(['updated' => true]);
   });
 
@@ -276,7 +308,13 @@ function register_user_admin_routes(): void {
     if ($userId <= 0) json_error('user_id requerido', 422);
     if ($confirm !== 'ELIMINAR') json_error('confirm inválido', 422);
 
+    $before = user_audit_snapshot($pdo, $userId);
     $pdo->prepare('DELETE FROM users WHERE id=?')->execute([$userId]);
+    audit_note([
+      'summary' => 'Eliminó al usuario ' . user_audit_label($before, $userId),
+      'entity_id' => $userId,
+      'details' => ['usuario' => $before],
+    ]);
     json_ok(['deleted' => true]);
   });
 }

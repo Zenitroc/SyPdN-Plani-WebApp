@@ -16,6 +16,20 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    id: '2027-cursos-cerrados',
+    title: 'Cierre de cursos, año y auditoría',
+    summary: 'Cerrá los cursos de un año para empezar el siguiente sin perder nada, ordená los cursos por año y, para el Gurú, auditoría y respaldos.',
+    date: '2026-12-14',
+    popupUntil: '2027-02-01',
+    items: [
+      { icon: 'lock', title: 'Cerrar y ocultar cursos', text: 'El Gurú y los Senior pueden cerrar un curso desde “Mis cursos”. Queda oculto y en solo lectura: toda la información se conserva, pero nadie (salvo el Gurú) puede modificarla. Para verlo, usá el filtro “Cerrados”; para volver a editarlo, reabrilo.' },
+      { icon: 'calendar', title: 'Año en los cursos', text: 'Los cursos ahora pueden tener año (es opcional) y se ordenan del más reciente al más viejo. Los cursos que ya existían quedan sin año hasta que lo cargues.' },
+      { icon: 'book', title: 'El Gurú ve sus propios cursos', text: 'En “Mis cursos”, el Gurú puede alternar entre “Mis cursos” (los que tiene asignados) y “Todos”.' },
+      { icon: 'clock', title: 'Auditoría (Gurú)', text: 'En Usuarios, la pestaña “Auditoría” registra quién hizo cada alta, edición, baja o calificación, cuándo y en qué curso. Se puede filtrar por usuario, curso, tipo y fechas.' },
+      { icon: 'archive', title: 'Respaldos (Gurú)', text: 'En Administración > Respaldos se genera una copia completa de los datos actuales, que queda guardada en el servidor y se puede descargar.' },
+    ],
+  },
+  {
     id: '2026-12-roles',
     title: 'Actualización de diciembre',
     summary: 'Nuevo rol SemiSenior, Senior con más alcance en sus cursos, notas de parciales más justas y un nuevo formato para cargar en el SIU.',

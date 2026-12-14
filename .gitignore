@@ -7,3 +7,6 @@
 node_modules/
 frontend/dist/
 backend/dist/
+
+# Respaldos de la base generados por la API (contienen datos personales)
+backend/storage/

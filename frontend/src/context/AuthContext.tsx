@@ -27,6 +27,8 @@ type AuthValue = {
   logout: () => void;
   refreshUser: () => Promise<void>;
   can: (capability: Capability) => boolean;
+  /** Lo informa el curso seleccionado: si está cerrado, `can` deja de ofrecer las acciones que modifican. */
+  setCourseClosed: (closed: boolean) => void;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -42,6 +44,7 @@ export function takeSessionNotice(): string {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [booting, setBooting] = useState(Boolean(session.token));
+  const [courseClosed, setCourseClosed] = useState(false);
 
   const refreshUser = useCallback(async () => { setUser(await api.get<User>('/me')); }, []);
 
@@ -76,9 +79,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
-  const can = useCallback((capability: Capability) => hasCapability(user?.roles, capability), [user]);
+  const can = useCallback((capability: Capability) => hasCapability(user?.roles, capability, courseClosed), [user, courseClosed]);
 
-  const value = useMemo(() => ({ user, booting, login, logout, refreshUser, can }), [user, booting, login, logout, refreshUser, can]);
+  const value = useMemo(() => ({ user, booting, login, logout, refreshUser, can, setCourseClosed }), [user, booting, login, logout, refreshUser, can]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

@@ -4,6 +4,9 @@ declare(strict_types=1);
 require __DIR__ . '/src/Infrastructure/Config/Env.php';
 require __DIR__ . '/src/Infrastructure/Http/JsonResponse.php';
 require __DIR__ . '/src/Infrastructure/Database/Connection.php';
+require __DIR__ . '/src/Infrastructure/Database/Schema.php';
+require __DIR__ . '/src/Infrastructure/Audit/Audit.php';
+require __DIR__ . '/src/Infrastructure/Backup/Backup.php';
 require __DIR__ . '/src/Infrastructure/Security/Jwt.php';
 require __DIR__ . '/src/Middleware/AuthMiddleware.php';
 require __DIR__ . '/src/Middleware/Rbac.php';
@@ -49,13 +52,15 @@ $courseController->register();
 (new DashboardController(new DashboardService(new DashboardRepository(db()))))->register();
 route('GET', '/api/catalog', static fn() => json_ok(AcademicCatalog::toArray(db())));
 
-foreach (['session', 'estudiantes', 'grupos', 'entregas', 'parciales', 'notas_finales', 'reportes', 'asistencia', 'planificacion', 'course_admin', 'user_admin', 'course_color'] as $module) {
+foreach (['session', 'estudiantes', 'grupos', 'entregas', 'parciales', 'notas_finales', 'reportes', 'asistencia', 'planificacion', 'course_admin', 'user_admin', 'course_color', 'audit_admin', 'backup_admin'] as $module) {
     require __DIR__ . '/src/Legacy/' . $module . '.php';
 }
 register_course_color_routes();
 register_planificacion_routes();
 register_course_admin_routes();
 register_user_admin_routes();
+register_audit_routes();
+register_backup_routes();
 register_session_routes();
 register_student_routes();
 register_group_routes();

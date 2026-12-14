@@ -57,6 +57,8 @@ const paths: Record<string, ReactNode> = {
   key: <><circle cx="8" cy="15" r="4" /><path d="m11 12 9-9M16 7l3 3M14 9l2 2" /></>,
   trend: <><path d="m3 17 6-6 4 4 8-8" /><path d="M15 7h6v6" /></>,
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  archive: <><rect x="3" y="4" width="18" height="4" rx="1" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4" /></>,
   drag: <><circle cx="9" cy="6" r="1.200" /><circle cx="15" cy="6" r="1.200" /><circle cx="9" cy="12" r="1.200" /><circle cx="15" cy="12" r="1.200" /><circle cx="9" cy="18" r="1.200" /><circle cx="15" cy="18" r="1.200" /></>,
 };
 

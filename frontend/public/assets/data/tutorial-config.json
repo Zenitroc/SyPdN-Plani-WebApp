@@ -175,10 +175,16 @@
         "text": "Creá y editá cursos, definí su enlace de planificación y asigná a los docentes que pueden verlos."
       }
     ],
+    "admin-backups": [
+      {
+        "title": "Respaldos",
+        "text": "Generá una copia completa de los datos actuales y descargala para guardarla afuera. Conviene hacerlo antes de cerrar el año o de hacer cambios grandes."
+      }
+    ],
     "admin-users": [
       {
         "title": "Usuarios y roles",
-        "text": "Gestioná las cuentas, sus roles y los cursos asignados. Un usuario nuevo ingresa con su nombre de usuario como contraseña y debe cambiarla."
+        "text": "Gestioná las cuentas, sus roles y los cursos asignados. Un usuario nuevo ingresa con su nombre de usuario como contraseña y debe cambiarla. En la pestaña “Auditoría” ves quién hizo qué, con filtros por usuario, curso, tipo y fechas."
       }
     ],
     "admin-students": [
