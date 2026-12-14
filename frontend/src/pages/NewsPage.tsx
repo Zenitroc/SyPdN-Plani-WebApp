@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useFeedback } from '../context/FeedbackContext';
 import { api, errorMessage } from '../lib/api';
 import { imageToDataUrl } from '../lib/format';
-import { RELEASES } from '../lib/releases';
+import { RELEASES, activeReleases } from '../lib/releases';
 import { invalidate, useApi } from '../lib/query';
 
 type News = { id: number; title: string; preview: string | null; body: string | null; link: string | null; link_label: string | null; image: string | null };
@@ -49,7 +49,7 @@ export default function NewsPage() {
         { value: 'report', label: 'Enviar reporte', icon: 'send' },
       ]} />
 
-      {tab === 'news' && RELEASES[0] && <ReleaseHighlight release={RELEASES[0]} />}
+      {tab === 'news' && (activeReleases().length ? activeReleases() : RELEASES.slice(0, 1)).map(release => <ReleaseHighlight key={release.id} release={release} />)}
 
       {tab === 'report' ? <ReportForm /> : (
         <Async query={query}>

@@ -18,10 +18,11 @@ export const RELEASES: Release[] = [
   {
     id: '2027-cursos-cerrados',
     title: 'Cierre de cursos, año y auditoría',
-    summary: 'Cerrá los cursos de un año para empezar el siguiente sin perder nada, ordená los cursos por año y, para el Gurú, auditoría y respaldos.',
+    summary: 'Ya podés instalar PolliWeb como app en el celular. Además, cierre de cursos, año y, para el Gurú, auditoría y respaldos.',
     date: '2026-12-14',
     popupUntil: '2027-02-01',
     items: [
+      { icon: 'download', title: 'Ahora hay app: instalá PolliWeb en tu celular', text: 'Android: abrí PolliWeb en Chrome, tocá el menú ⋮ y elegí “Instalar app” (o “Agregar a pantalla principal”). iPhone/iPad: abrila en Safari, tocá Compartir y después “Agregar a inicio”. Queda un ícono en tu pantalla principal y se abre como una app.' },
       { icon: 'lock', title: 'Cerrar y ocultar cursos', text: 'El Gurú y los Senior pueden cerrar un curso desde “Mis cursos”. Queda oculto y en solo lectura: toda la información se conserva, pero nadie (salvo el Gurú) puede modificarla. Para verlo, usá el filtro “Cerrados”; para volver a editarlo, reabrilo.' },
       { icon: 'calendar', title: 'Año en los cursos', text: 'Los cursos ahora pueden tener año (es opcional) y se ordenan del más reciente al más viejo. Los cursos que ya existían quedan sin año hasta que lo cargues.' },
       { icon: 'book', title: 'El Gurú ve sus propios cursos', text: 'En “Mis cursos”, el Gurú puede alternar entre “Mis cursos” (los que tiene asignados) y “Todos”.' },
@@ -50,8 +51,8 @@ const today = (): string => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 };
 
-/** La versión cuyo aviso todavía corresponde mostrar al iniciar sesión, si hay alguna. */
-export const currentPopupRelease = (): Release | null => RELEASES.find(release => today() < release.popupUntil) ?? null;
+/** Las versiones cuyo aviso todavía corresponde mostrar (más nueva primero): una nueva no tapa a la anterior. */
+export const activeReleases = (): Release[] => RELEASES.filter(release => today() < release.popupUntil);
 
 export const formatReleaseDate = (date: string): string =>
   new Date(`${date}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -63,12 +64,11 @@ const dismissedKey = (id: string) => `spn_release_popup_dismissed_${id}`;
 export const releasePopup = {
   /** Se llama al iniciar sesión: el próximo render de la app muestra el aviso. */
   arm: () => sessionStorage.setItem(PENDING_KEY, '1'),
-  /** Consume la marca: devuelve la versión a mostrar, o null. */
-  take: (): Release | null => {
-    if (sessionStorage.getItem(PENDING_KEY) !== '1') return null;
+  /** Consume la marca: devuelve las versiones a mostrar (las que no se silenciaron). */
+  take: (): Release[] => {
+    if (sessionStorage.getItem(PENDING_KEY) !== '1') return [];
     sessionStorage.removeItem(PENDING_KEY);
-    const release = currentPopupRelease();
-    return release && localStorage.getItem(dismissedKey(release.id)) !== '1' ? release : null;
+    return activeReleases().filter(release => localStorage.getItem(dismissedKey(release.id)) !== '1');
   },
   dismissForever: (id: string) => localStorage.setItem(dismissedKey(id), '1'),
 };
