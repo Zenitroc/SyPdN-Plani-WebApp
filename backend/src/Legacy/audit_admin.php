@@ -5,7 +5,7 @@ declare(strict_types=1);
 function register_audit_routes(): void {
   route('GET', '/api/admin/audit', function (): void {
     $pdo = db();
-    require_role(auth_user(), ['GURU']);
+    require_role(auth_user(), ROLES_ADMIN);
     ensure_audit_schema($pdo);
 
     $where = [];

@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { CourseDot } from '../../components/CourseSwitcher';
 import { Icon } from '../../components/Icon';
 import { Async, Avatar, Badge, Button, Card, EmptyState, Field, IconButton, PageHeader, SearchInput, Segmented, Switch } from '../../components/ui';
-import { useCourse } from '../../context/CourseContext';
 import { useFeedback } from '../../context/FeedbackContext';
 import { api, errorMessage } from '../../lib/api';
 import { fullName, matches, plural } from '../../lib/format';
@@ -16,14 +15,15 @@ const blank = { code: '', name: '', term: '', year: '', plan_url: '', is_active:
 const currentYear = new Date().getFullYear();
 
 export default function CoursesAdminPage() {
-  const { courses: colored } = useCourse();
+  // Quien administra no trabaja dentro de los cursos, así que los colores se piden aparte.
+  const palette = useApi<{ colors: { course_id: number; color_hex: string }[] }>('/courses/colors?scope=all', { staleMs: 60_000 });
   const list = useApi<AdminCourse[]>('/admin/courses');
   const [search, setSearch] = useState('');
   // Los cursos cerrados no se listan salvo que se pidan: al empezar un año nuevo no estorban.
   const [view, setView] = useState<'open' | 'closed' | 'all'>('open');
   const [selected, setSelected] = useState<number | 'new' | null>(null);
   const current = selected === 'new' ? null : list.data?.find(course => Number(course.id) === selected) ?? null;
-  const colorOf = (id: number) => colored.find(course => course.id === Number(id))?.color || '';
+  const colorOf = (id: number) => palette.data?.colors.find(row => Number(row.course_id) === Number(id))?.color_hex || '';
 
   return (
     <>
@@ -191,7 +191,7 @@ function CourseMembers({ courseId }: { courseId: number }) {
               </li>
             ))}
           </ul>
-        ) : <p className="muted">Todavía no hay docentes asignados. Los usuarios con rol Gurú ven todos los cursos sin asignación.</p>}
+        ) : <p className="muted">Todavía no hay docentes asignados. El Gurú ve todos los cursos sin necesidad de asignación.</p>}
       </Async>
     </Card>
   );

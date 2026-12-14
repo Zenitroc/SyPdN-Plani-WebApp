@@ -282,6 +282,31 @@ CREATE TABLE IF NOT EXISTS `audit_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
+/* Tickets: reportes del equipo docente, que gestiona el rol ADMIN. */
+CREATE TABLE IF NOT EXISTS `tickets` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `user_id` bigint(20) unsigned DEFAULT NULL,
+  `user_name` varchar(190) DEFAULT NULL,
+  `user_username` varchar(255) DEFAULT NULL,
+  `user_email` varchar(190) DEFAULT NULL,
+  `course_id` bigint(20) unsigned DEFAULT NULL,
+  `course_name` varchar(120) DEFAULT NULL,
+  `type` varchar(16) NOT NULL DEFAULT 'otro',
+  `area` varchar(80) DEFAULT NULL,
+  `message` text NOT NULL,
+  `link` text DEFAULT NULL,
+  `image` mediumtext DEFAULT NULL,
+  `status` enum('ABIERTO','RESUELTO') NOT NULL DEFAULT 'ABIERTO',
+  `resolved_at` datetime DEFAULT NULL,
+  `resolved_by` bigint(20) unsigned DEFAULT NULL,
+  `resolved_by_name` varchar(190) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ix_ticket_status` (`status`,`created_at`),
+  KEY `ix_ticket_user` (`user_id`,`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
 /* ============================================================
    TRIGGERS (solo si NO existen)
    ============================================================ */
@@ -376,7 +401,8 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- Roles: si existen, actualiza description; si hay más roles, los deja
 INSERT INTO `roles` (`code`,`description`) VALUES
-  ('GURU','Administrador funcional total'),
+  ('ADMIN','Administración: usuarios, cursos, respaldos, auditoría y tickets'),
+  ('GURU','Acceso total a los cursos, novedades y recursos'),
   ('SENIOR','Acceso total en sus cursos, sin administración de usuarios ni cursos'),
   ('SEMISENIOR','Carga y edición del curso, sin calificación final'),
   ('AYUDANTE','Operaciones acotadas')
@@ -425,11 +451,11 @@ ON DUPLICATE KEY UPDATE
                               `users`.`must_change_password`),
   `username` = VALUES(`username`);
 
--- Asegurar que el usuario "guru" tenga rol GURU (sin duplicar)
+-- Asegurar que el usuario "guru" tenga rol GURU y ADMIN (sin duplicar)
 INSERT IGNORE INTO `user_roles` (`user_id`,`role_id`)
 SELECT u.id, r.id
 FROM users u
-JOIN roles r ON r.code = 'GURU'
+JOIN roles r ON r.code IN ('GURU','ADMIN')
 WHERE u.username = 'guru';
 
 

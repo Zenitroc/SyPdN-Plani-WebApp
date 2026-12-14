@@ -98,7 +98,7 @@ export default function ProfilePage() {
             {user?.roles[0] && roleDescription(user.roles[0]) && <li><Icon name="info" size={15} /><span>{roleDescription(user.roles[0])}</span></li>}
           </ul>
           {user?.photo_url && <Button variant="ghost" size="sm" disabled={busy === 'photo'} onClick={() => savePhoto(null)}>Quitar foto</Button>}
-          <p className="field-hint">El nombre, el usuario y el email institucional los administra el Gurú.</p>
+          <p className="field-hint">El nombre, el usuario y el email institucional los administra el equipo de administración.</p>
         </Card>
 
         <div className="profile-forms">

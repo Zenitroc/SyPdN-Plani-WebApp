@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { Icon } from '../components/Icon';
 import { ReleaseHighlight } from '../components/ReleaseNotes';
-import { Async, Button, Card, EmptyState, Field, IconButton, ImagePicker, Modal, PageHeader, Tabs } from '../components/ui';
+import { Async, Badge, Button, Card, EmptyState, Field, IconButton, ImagePicker, Modal, PageHeader, Tabs } from '../components/ui';
 import { useCatalog } from '../context/catalog';
 import { useAuth } from '../context/AuthContext';
+import { useCourse } from '../context/CourseContext';
 import { useFeedback } from '../context/FeedbackContext';
 import { api, errorMessage } from '../lib/api';
 import { imageToDataUrl } from '../lib/format';
+import { NAV_ITEMS } from '../lib/nav';
 import { RELEASES, activeReleases } from '../lib/releases';
 import { invalidate, useApi } from '../lib/query';
 
@@ -186,41 +188,88 @@ function ResourceForm({ item, onClose }: { item: Resource | null; onClose: () =>
   );
 }
 
+type MyTicket = { id: number; created_at: string; type: string; area: string | null; course_name: string | null; message: string; status: 'ABIERTO' | 'RESUELTO'; resolved_at: string | null };
+
+const NO_AREA = '';
+const whenShort = (value: string): string => {
+  const date = new Date(value.replace(' ', 'T'));
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' });
+};
+
 function ReportForm() {
   const { toast } = useFeedback();
   const catalog = useCatalog();
+  const { course, allCourses } = useCourse();
   const types = Object.entries(catalog.report_types);
-  const empty = { type: types[0]?.[0] ?? 'otro', message: '', link: '', image: '' };
+  // Las pantallas donde puede haber pasado algo: son las del menú, sin las de administración.
+  const areas = NAV_ITEMS.filter(item => !item.hidden && !item.key.startsWith('admin-')).map(item => item.label);
+  const empty = { type: types[0]?.[0] ?? 'otro', area: NO_AREA, course_id: course ? String(course.id) : '', message: '', link: '', image: '' };
   const [draft, setDraft] = useState(empty);
+  const mine = useApi<MyTicket[]>('/tickets/mine', { staleMs: 0 });
   const form = useSubmit(async () => {
-    await api.post('/reportes', { ...draft, image: draft.image || null });
-    toast.success('¡Gracias! Tu reporte fue enviado.');
+    await api.post('/reportes', { ...draft, course_id: draft.course_id ? Number(draft.course_id) : null, image: draft.image || null });
+    toast.success('¡Gracias! Tu reporte quedó registrado como ticket.');
     setDraft(empty);
+    invalidate('/tickets');
   });
   const pick = useImagePick(image => setDraft(current => ({ ...current, image })), form.setError);
+  const set = (name: keyof typeof draft) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setDraft(current => ({ ...current, [name]: event.target.value }));
 
   return (
-    <Card className="report-card">
-      <form className="form-stack" onSubmit={form.submit}>
-        <div>
-          <h2>Contanos qué pasó</h2>
-          <p className="muted">El reporte se envía por correo al equipo que mantiene la plataforma, con tu nombre y usuario.</p>
-        </div>
-        {form.error && <div className="form-alert" role="alert"><Icon name="alert" size={16} />{form.error}</div>}
-        <Field label="Tipo">
-          <div className="choice-row">
-            {types.map(([value, label]) => (
-              <button key={value} type="button" className={`choice${draft.type === value ? ' is-active' : ''}`} aria-pressed={draft.type === value} onClick={() => setDraft(current => ({ ...current, type: value }))}>{label}</button>
-            ))}
+    <>
+      <Card className="report-card">
+        <form className="form-stack" onSubmit={form.submit}>
+          <div>
+            <h2>Contanos qué pasó</h2>
+            <p className="muted">Tu reporte llega al equipo de administración como un ticket, con tu nombre y usuario. Abajo podés ver si ya fue resuelto.</p>
           </div>
-        </Field>
-        <Field label="Mensaje"><textarea className="textarea" required rows={6} placeholder="¿Qué estabas haciendo y qué esperabas que pasara?" value={draft.message} onChange={event => setDraft(current => ({ ...current, message: event.target.value }))} /></Field>
-        <Field label="Enlace relacionado" hint="Opcional."><input className="input" type="url" placeholder="https://…" value={draft.link} onChange={event => setDraft(current => ({ ...current, link: event.target.value }))} /></Field>
-        <Field label="Captura de pantalla" hint="Opcional. Se ajusta automáticamente al tamaño permitido.">
-          <ImagePicker label="Adjuntar imagen" value={draft.image || null} onPick={pick} onClear={() => setDraft(current => ({ ...current, image: '' }))} />
-        </Field>
-        <div className="form-actions"><Button type="submit" icon="send" busy={form.busy}>Enviar reporte</Button></div>
-      </form>
-    </Card>
+          {form.error && <div className="form-alert" role="alert"><Icon name="alert" size={16} />{form.error}</div>}
+          <Field label="Tipo">
+            <div className="choice-row">
+              {types.map(([value, label]) => (
+                <button key={value} type="button" className={`choice${draft.type === value ? ' is-active' : ''}`} aria-pressed={draft.type === value} onClick={() => setDraft(current => ({ ...current, type: value }))}>{label}</button>
+              ))}
+            </div>
+          </Field>
+          <div className="form-grid">
+            <Field label="¿En qué pantalla?" hint="Opcional.">
+              <select className="select" value={draft.area} onChange={set('area')}>
+                <option value={NO_AREA}>No sé / en general</option>
+                {areas.map(label => <option key={label} value={label}>{label}</option>)}
+              </select>
+            </Field>
+            <Field label="Curso relacionado" hint="Opcional.">
+              <select className="select" value={draft.course_id} onChange={set('course_id')}>
+                <option value="">Ninguno</option>
+                {allCourses.map(item => <option key={item.id} value={item.id}>{[item.year, item.name].filter(Boolean).join(' · ')}</option>)}
+              </select>
+            </Field>
+          </div>
+          <Field label="Mensaje"><textarea className="textarea" required rows={6} maxLength={5000} placeholder="¿Qué estabas haciendo y qué esperabas que pasara?" value={draft.message} onChange={set('message')} /></Field>
+          <Field label="Enlace relacionado" hint="Opcional."><input className="input" type="url" placeholder="https://…" value={draft.link} onChange={set('link')} /></Field>
+          <Field label="Captura de pantalla" hint="Opcional. Se ajusta automáticamente al tamaño permitido.">
+            <ImagePicker label="Adjuntar imagen" value={draft.image || null} onPick={pick} onClear={() => setDraft(current => ({ ...current, image: '' }))} />
+          </Field>
+          <div className="form-actions"><Button type="submit" icon="send" busy={form.busy}>Enviar reporte</Button></div>
+        </form>
+      </Card>
+
+      {mine.data && mine.data.length > 0 && (
+        <Card className="report-card" title="Tus reportes">
+          <ul className="my-tickets">
+            {mine.data.map(ticket => (
+              <li key={ticket.id}>
+                <div className="grow">
+                  <strong>{catalog.report_types[ticket.type] ?? ticket.type}{ticket.area ? ` · ${ticket.area}` : ''}</strong>
+                  <p>{ticket.message}</p>
+                  <small>{whenShort(ticket.created_at)}{ticket.course_name ? ` · ${ticket.course_name}` : ''}{ticket.resolved_at ? ` · resuelto el ${whenShort(ticket.resolved_at)}` : ''}</small>
+                </div>
+                <Badge tone={ticket.status === 'RESUELTO' ? 'success' : 'warning'} icon={ticket.status === 'RESUELTO' ? 'check' : 'clock'}>{ticket.status === 'RESUELTO' ? 'Resuelto' : 'Pendiente'}</Badge>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+    </>
   );
 }

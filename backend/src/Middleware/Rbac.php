@@ -26,15 +26,19 @@ function user_has_role(array $user, string $role): bool {
 
 /*
  * Roles:
- *  - GURU: acceso total, en todos los cursos, más la administración (usuarios, cursos, novedades).
+ *  - ADMIN: la administración de la plataforma (usuarios, cursos, respaldos, auditoría y tickets). No trabaja dentro de los cursos.
+ *  - GURU: acceso total en todos los cursos, más novedades, recursos y el padrón de todos los estudiantes.
  *  - SENIOR: todo lo del Gurú pero solo en sus cursos asignados (incluye borrar, calificación final y SIU).
  *  - SEMISENIOR: carga y edición del curso, sin borrar estudiantes ni ver la calificación final.
  *  - AYUDANTE: edición acotada (TPs y conformidad de grupos).
  */
 const ROLES_COURSE_FULL = ['GURU', 'SENIOR'];
+/** Quién administra la plataforma: usuarios, cursos, respaldos, auditoría y tickets. */
+const ROLES_ADMIN = ['ADMIN'];
 /** Roles que el sistema conoce, de mayor a menor alcance, con su descripción por defecto. */
 const KNOWN_ROLES = [
-  'GURU' => 'Administrador funcional total',
+  'ADMIN' => 'Administración: usuarios, cursos, respaldos, auditoría y tickets',
+  'GURU' => 'Acceso total a los cursos, novedades y recursos',
   'SENIOR' => 'Acceso total en sus cursos, sin administración de usuarios ni cursos',
   'SEMISENIOR' => 'Carga y edición del curso, sin calificación final',
   'AYUDANTE' => 'Operaciones acotadas',

@@ -15,7 +15,7 @@ const when = (value: string): string => {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('es-AR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 };
 
-/** Respaldos de la base de datos: se generan y quedan guardados en el servidor; se pueden descargar. Solo Gurú. */
+/** Respaldos de la base de datos: se generan y quedan guardados en el servidor; se pueden descargar. Solo Administrador. */
 export default function BackupsPage() {
   const { toast, confirm } = useFeedback();
   const list = useApi<BackupList>('/admin/backups', { staleMs: 0 });

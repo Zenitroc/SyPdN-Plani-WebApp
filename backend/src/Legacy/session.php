@@ -1,4 +1,26 @@
 <?php
+/**
+ * La administración pasó del Gurú al rol ADMIN. Para que nadie quede sin poder administrar justo al
+ * desplegar, mientras NO exista ningún usuario con ADMIN el primer Gurú que inicia sesión lo recibe
+ * (se puede quitar después desde Usuarios). Con al menos un ADMIN asignado, esto no hace nada.
+ *
+ * @param list<string> $roles
+ * @return list<string>
+ */
+function bootstrap_admin_role(PDO $pdo, int $userId, array $roles): array {
+  if (!in_array('GURU', $roles, true) || in_array('ADMIN', $roles, true)) return $roles;
+  try {
+    ensure_known_roles($pdo);
+    $any = $pdo->query("SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE r.code='ADMIN' LIMIT 1")->fetchColumn();
+    if ($any) return $roles;
+    $pdo->prepare("INSERT IGNORE INTO user_roles (user_id, role_id) SELECT ?, id FROM roles WHERE code='ADMIN'")->execute([$userId]);
+    $roles[] = 'ADMIN';
+  } catch (Throwable $e) {
+    // Sin esto el login sigue funcionando; solo falta el rol.
+  }
+  return $roles;
+}
+
 function register_session_routes(): void {
   // Login (público)
   route('POST', '/api/auth/login', function (): void {
@@ -23,6 +45,8 @@ function register_session_routes(): void {
                          WHERE ur.user_id=?");
     $rs->execute([$u['id']]);
     $roles = array_column($rs->fetchAll(), 'code');
+
+    $roles = bootstrap_admin_role($pdo, (int)$u['id'], $roles);
 
     // cursos asignados
     $cs = $pdo->prepare("SELECT course_id FROM user_courses WHERE user_id=?");

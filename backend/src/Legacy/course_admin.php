@@ -11,7 +11,7 @@ function register_course_admin_routes(): void {
   route('GET', '/api/admin/courses', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
     ensure_course_lifecycle_schema($pdo);
     $q = $pdo->query("SELECT id, code, name, term, `year`, is_active, closed_at, COALESCE(plan_url, '') AS plan_url
                       FROM courses ORDER BY `year` IS NULL, `year` DESC, name");
@@ -21,7 +21,7 @@ function register_course_admin_routes(): void {
   route('POST', '/api/admin/courses/create', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
 
     $in = read_json();
     $code = trim((string)($in['code'] ?? ''));
@@ -57,7 +57,7 @@ function register_course_admin_routes(): void {
   route('POST', '/api/admin/courses/update', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
 
     $in = read_json();
     $courseId = (int)($in['course_id'] ?? 0);
@@ -120,7 +120,7 @@ function register_course_admin_routes(): void {
   route('POST', '/api/admin/courses/delete', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
 
     $in = read_json();
     $courseId = (int)($in['course_id'] ?? 0);
@@ -150,7 +150,7 @@ function register_course_admin_routes(): void {
   route('GET', '/api/admin/course-users', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
 
     $courseId = (int)($_GET['course_id'] ?? 0);
     if ($courseId <= 0) json_error('course_id requerido', 422);
@@ -178,7 +178,7 @@ function register_course_admin_routes(): void {
   route('POST', '/api/admin/course-users/assign', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
 
     $in = read_json();
     $courseId = (int)($in['course_id'] ?? 0);
@@ -203,7 +203,7 @@ function register_course_admin_routes(): void {
   route('POST', '/api/admin/course-users/unassign', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
 
     $in = read_json();
     $courseId = (int)($in['course_id'] ?? 0);

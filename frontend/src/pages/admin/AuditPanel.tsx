@@ -25,7 +25,7 @@ const when = (value: string): string => {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('es-AR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 };
 
-/** Bitácora de auditoría (solo Gurú): quién modificó qué, cuándo y en qué curso. */
+/** Bitácora de auditoría (solo Administrador): quién modificó qué, cuándo y en qué curso. */
 export function AuditPanel({ initialUserId = null }: { initialUserId?: number | null }) {
   const users = useApi<UserOption[]>('/admin/users', { staleMs: 5 * 60_000 });
   const courses = useApi<CourseOption[]>('/admin/courses', { staleMs: 5 * 60_000 });

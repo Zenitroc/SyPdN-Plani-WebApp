@@ -16,18 +16,29 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    id: '2027-admin-tickets',
+    title: 'Rol Administrador y tickets',
+    summary: 'La administración pasa a un rol propio y los reportes dejan de ir por mail: ahora son tickets que se gestionan en la plataforma.',
+    date: '2026-12-14',
+    popupUntil: '2027-02-15',
+    items: [
+      { icon: 'shield', title: 'Nuevo rol: Administrador', text: 'Se encarga de los usuarios, los cursos, los respaldos, la auditoría y los tickets. El Gurú sigue con todos los cursos, las novedades, los recursos y el padrón de todos los estudiantes.' },
+      { icon: 'mail', title: 'Los reportes ahora son tickets', text: 'Al enviar un reporte queda registrado como ticket, con tu usuario, el tipo, la pantalla y el curso (opcionales), un enlace y una captura. En “Enviar reporte” ves el estado de los tuyos: pendiente o resuelto.' },
+    ],
+  },
+  {
     id: '2027-cursos-cerrados',
     title: 'Cierre de cursos, año y auditoría',
-    summary: 'Ya podés instalar PolliWeb como app en el celular. Además, cierre de cursos, año y, para el Gurú, auditoría y respaldos.',
+    summary: 'Ya podés instalar PolliWeb como app en el celular. Además, cierre de cursos, año y, para quien administra, auditoría y respaldos.',
     date: '2026-12-14',
     popupUntil: '2027-02-01',
     items: [
       { icon: 'download', title: 'Ahora hay app: instalá PolliWeb en tu celular', text: 'Android: abrí PolliWeb en Chrome, tocá el menú ⋮ y elegí “Instalar app” (o “Agregar a pantalla principal”). iPhone/iPad: abrila en Safari, tocá Compartir y después “Agregar a inicio”. Queda un ícono en tu pantalla principal y se abre como una app.' },
-      { icon: 'lock', title: 'Cerrar y ocultar cursos', text: 'El Gurú y los Senior pueden cerrar un curso desde “Mis cursos”. Queda oculto y en solo lectura: toda la información se conserva, pero nadie (salvo el Gurú) puede modificarla. Para verlo, usá el filtro “Cerrados”; para volver a editarlo, reabrilo.' },
+      { icon: 'lock', title: 'Cerrar y ocultar cursos', text: 'El Gurú, los Senior (en sus cursos) y el Administrador pueden cerrar un curso desde “Mis cursos”. Queda oculto y en solo lectura: toda la información se conserva, pero nadie (salvo el Gurú) puede modificarla. Para verlo, usá el filtro “Cerrados”; para volver a editarlo, reabrilo.' },
       { icon: 'calendar', title: 'Año en los cursos', text: 'Los cursos ahora pueden tener año (es opcional) y se ordenan del más reciente al más viejo. Los cursos que ya existían quedan sin año hasta que lo cargues.' },
       { icon: 'book', title: 'El Gurú ve sus propios cursos', text: 'En “Mis cursos”, el Gurú puede alternar entre “Mis cursos” (los que tiene asignados) y “Todos”.' },
-      { icon: 'clock', title: 'Auditoría (Gurú)', text: 'En Usuarios, la pestaña “Auditoría” registra quién hizo cada alta, edición, baja o calificación, cuándo y en qué curso. Se puede filtrar por usuario, curso, tipo y fechas.' },
-      { icon: 'archive', title: 'Respaldos (Gurú)', text: 'En Administración > Respaldos se genera una copia completa de los datos actuales, que queda guardada en el servidor y se puede descargar.' },
+      { icon: 'clock', title: 'Auditoría (Administrador)', text: 'En Usuarios, la pestaña “Auditoría” registra quién hizo cada alta, edición, baja o calificación, cuándo y en qué curso. Se puede filtrar por usuario, curso, tipo y fechas.' },
+      { icon: 'archive', title: 'Respaldos (Administrador)', text: 'En Administración > Respaldos se genera una copia completa de los datos actuales, que queda guardada en el servidor y se puede descargar.' },
     ],
   },
   {

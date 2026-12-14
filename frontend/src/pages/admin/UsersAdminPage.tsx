@@ -108,8 +108,8 @@ function UserFields({ draft, setDraft, roles, photo }: { draft: Draft; setDraft:
   const { toast } = useFeedback();
   const { max_image_bytes } = useCatalog();
   const set = (name: keyof Draft) => (event: React.ChangeEvent<HTMLInputElement>) => setDraft(current => ({ ...current, [name]: event.target.value }));
-  // Un rol por persona: elegir uno reemplaza al anterior.
-  const chooseRole = (code: string) => setDraft(current => ({ ...current, roles: [code] }));
+  // Se pueden combinar roles (p. ej. Gurú y Administrador): tocar uno lo suma o lo quita.
+  const toggleRole = (code: string) => setDraft(current => ({ ...current, roles: current.roles.includes(code) ? current.roles.filter(role => role !== code) : [...current.roles, code] }));
   const pick = async (file: File) => {
     try { const data = await imageToDataUrl(file, max_image_bytes, PHOTO_SIDE); setDraft(current => ({ ...current, photo_data: data })); } catch (reason) { toast.error(reason); }
   };
@@ -125,12 +125,12 @@ function UserFields({ draft, setDraft, roles, photo }: { draft: Draft; setDraft:
       <Field label="Legajo"><input className="input" value={draft.legajo} onChange={set('legajo')} /></Field>
       <Field label="Foto"><ImagePicker round label="Subir foto" value={photo} onPick={pick} onClear={() => setDraft(current => ({ ...current, photo_data: '' }))} /></Field>
       <div className="field span-2">
-        <span className="field-label">Rol</span>
-        <div className="role-picker" role="radiogroup" aria-label="Rol">
+        <span className="field-label">Roles</span>
+        <div className="role-picker" role="group" aria-label="Roles">
           {roles.map(role => {
             const active = draft.roles.includes(role.code);
             return (
-              <button key={role.code} type="button" role="radio" aria-checked={active} className={`role-option${active ? ' is-active' : ''}`} onClick={() => chooseRole(role.code)}>
+              <button key={role.code} type="button" role="checkbox" aria-checked={active} className={`role-option${active ? ' is-active' : ''}`} onClick={() => toggleRole(role.code)}>
                 <span className="role-option-head"><Icon name={active ? 'check' : 'shield'} size={15} /><strong>{role.label}</strong></span>
                 <small>{role.summary}</small>
               </button>
@@ -138,7 +138,7 @@ function UserFields({ draft, setDraft, roles, photo }: { draft: Draft; setDraft:
           })}
         </div>
         {!draft.roles.length && <span className="field-hint">Sin rol: el usuario no puede operar ningún módulo.</span>}
-        {draft.roles.length > 1 && <span className="field-hint">Tiene varios roles ({draft.roles.map(roleLabel).join(', ')}). Elegí uno para dejarle solo ese.</span>}
+        {draft.roles.length > 1 && <span className="field-hint">Tiene varios roles ({draft.roles.map(roleLabel).join(', ')}): suma los permisos de todos.</span>}
       </div>
     </>
   );
@@ -276,7 +276,7 @@ function UserEditor({ detail, roles, onDeleted, onViewActivity }: { detail: Deta
               </li>
             ))}
           </ul>
-        ) : <p className="muted">Sin cursos asignados. Los usuarios con rol Gurú ven todos los cursos de todas formas.</p>}
+        ) : <p className="muted">Sin cursos asignados. El Gurú ve todos los cursos de todas formas.</p>}
       </Card>
     </>
   );

@@ -1,5 +1,5 @@
 // Prueba de humo de la API: recorre todos los endpoints dentro de un curso temporal
-// y lo elimina al terminar. Requiere un usuario GURU.
+// y lo elimina al terminar. Requiere un usuario con los roles GURU y ADMIN.
 //
 //   SMOKE_USER=guru SMOKE_PASS=... node backend/tests/api-smoke.mjs
 //   SMOKE_TOKEN=<jwt> API_URL=http://127.0.0.1:8080/api node backend/tests/api-smoke.mjs
@@ -72,7 +72,7 @@ async function main() {
   let me = null;
   await check('perfil propio', async () => {
     me = await ok('GET', '/me');
-    expect(Array.isArray(me.roles) && me.roles.includes('GURU'), 'la prueba necesita un usuario GURU');
+    expect(Array.isArray(me.roles) && me.roles.includes('GURU') && me.roles.includes('ADMIN'), 'la prueba necesita un usuario con los roles GURU y ADMIN');
   });
   if (!me) return;
   await check('actualiza perfil propio (mismos valores)', () => ok('POST', '/me/update', { personal_email: me.personal_email, legajo: me.legajo, phone: me.phone }));

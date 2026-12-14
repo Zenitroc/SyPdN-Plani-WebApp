@@ -52,7 +52,7 @@ $courseController->register();
 (new DashboardController(new DashboardService(new DashboardRepository(db()))))->register();
 route('GET', '/api/catalog', static fn() => json_ok(AcademicCatalog::toArray(db())));
 
-foreach (['session', 'estudiantes', 'grupos', 'entregas', 'parciales', 'notas_finales', 'reportes', 'asistencia', 'planificacion', 'course_admin', 'user_admin', 'course_color', 'audit_admin', 'backup_admin'] as $module) {
+foreach (['session', 'estudiantes', 'grupos', 'entregas', 'parciales', 'notas_finales', 'reportes', 'asistencia', 'planificacion', 'course_admin', 'user_admin', 'course_color', 'audit_admin', 'backup_admin', 'tickets'] as $module) {
     require __DIR__ . '/src/Legacy/' . $module . '.php';
 }
 register_course_color_routes();
@@ -61,6 +61,7 @@ register_course_admin_routes();
 register_user_admin_routes();
 register_audit_routes();
 register_backup_routes();
+register_ticket_routes();
 register_session_routes();
 register_student_routes();
 register_group_routes();

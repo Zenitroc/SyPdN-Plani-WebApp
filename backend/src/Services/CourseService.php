@@ -17,8 +17,9 @@ final class CourseService
     /** Cierra (oculta y deja en solo lectura) o reabre un curso. Gurú, o Senior en sus cursos. */
     public function setClosed(array $user, int $courseId, bool $closed): Course
     {
-        require_role($user, ROLES_COURSE_FULL);
-        ensure_course_access($courseId, true);
+        require_role($user, [...ROLES_COURSE_FULL, ...ROLES_ADMIN]);
+        // Quien administra puede cerrar o reabrir cualquier curso; Senior, solo los suyos.
+        if (!user_has_role($user, 'ADMIN')) ensure_course_access($courseId, true);
         $course = $this->courses->find($courseId);
         if ($course === null) json_error('Curso no encontrado', 404);
         $this->courses->setClosed($courseId, $closed, (int) $user['id']);

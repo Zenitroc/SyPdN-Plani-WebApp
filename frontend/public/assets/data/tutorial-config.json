@@ -175,6 +175,12 @@
         "text": "Creá y editá cursos, definí su enlace de planificación y asigná a los docentes que pueden verlos."
       }
     ],
+    "admin-tickets": [
+      {
+        "title": "Tickets",
+        "text": "Acá llegan los reportes del equipo: quién los envió, el mensaje, la pantalla, el curso y la captura. Marcalos como resueltos cuando los atiendas; quien lo envió ve el estado en su pantalla de Novedades."
+      }
+    ],
     "admin-backups": [
       {
         "title": "Respaldos",

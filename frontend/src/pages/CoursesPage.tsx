@@ -91,7 +91,7 @@ export default function CoursesPage() {
         <div className="course-grid">{[0, 1, 2].map(item => <div key={item} className="course-card"><Skeleton width="40%" /><Skeleton width="75%" height={20} /><Skeleton width="55%" /></div>)}</div>
       ) : !visible.length ? (
         <EmptyState mascot title={pool.length ? 'Ningún curso coincide con la búsqueda' : view === 'closed' ? 'No hay cursos cerrados' : scope === 'mine' && canChooseScope ? 'Todavía no tenés cursos asignados' : 'Todavía no tenés cursos abiertos'}
-          description={pool.length ? 'Probá con otro nombre o código.' : view === 'closed' ? 'Los cursos que cierres aparecen acá, con toda su información.' : canChooseScope ? 'Podés ver todos los cursos de la plataforma con el filtro “Todos”.' : 'Pedile al Gurú que te asigne a tu comisión.'} />
+          description={pool.length ? 'Probá con otro nombre o código.' : view === 'closed' ? 'Los cursos que cierres aparecen acá, con toda su información.' : canChooseScope ? 'Podés ver todos los cursos de la plataforma con el filtro “Todos”.' : 'Pedile al administrador que te asigne a tu comisión.'} />
       ) : (
         <div className="course-groups">
           {groups.map(group => (

@@ -17,7 +17,7 @@ function register_user_admin_routes(): void {
   route('GET', '/api/admin/roles', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
     ensure_known_roles($pdo);
     $q = $pdo->query('SELECT id, code, description FROM roles ORDER BY id');
     json_ok($q->fetchAll());
@@ -26,7 +26,7 @@ function register_user_admin_routes(): void {
   route('GET', '/api/admin/users', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
     $q = $pdo->query("SELECT u.id, u.name, u.last_name, u.username, u.email, u.personal_email, u.legajo, u.phone,
                              u.photo_data, u.photo_mime,
                              GROUP_CONCAT(r.code ORDER BY r.code SEPARATOR ',') AS roles
@@ -52,7 +52,7 @@ function register_user_admin_routes(): void {
   route('GET', '/api/admin/user-detail', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
 
     $userId = (int)($_GET['user_id'] ?? 0);
     if ($userId <= 0) json_error('user_id requerido', 422);
@@ -96,7 +96,7 @@ function register_user_admin_routes(): void {
   route('POST', '/api/admin/users/create', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
 
     $in = read_json();
     $name = trim((string)($in['name'] ?? ''));
@@ -179,7 +179,7 @@ function register_user_admin_routes(): void {
   route('POST', '/api/admin/users/update', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
 
     $in = read_json();
     $userId = (int)($in['user_id'] ?? 0);
@@ -300,7 +300,7 @@ function register_user_admin_routes(): void {
   route('POST', '/api/admin/users/delete', function (): void {
     $pdo = db();
     $u = auth_user();
-    require_role($u, ['GURU']);
+    require_role($u, ROLES_ADMIN);
 
     $in = read_json();
     $userId = (int)($in['user_id'] ?? 0);

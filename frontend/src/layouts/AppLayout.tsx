@@ -10,7 +10,7 @@ import { Avatar, IconButton, Menu, MenuItem, TableSkeleton, cx } from '../compon
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { fullName } from '../lib/format';
-import { HOME_PATH, NAV, PROFILE_PATH, navItemByPath } from '../lib/nav';
+import { NAV, PROFILE_PATH, homePathFor, navItemByPath } from '../lib/nav';
 import { roleLabel } from '../lib/permissions';
 
 const COLLAPSED_KEY = 'spn_sidebar_collapsed';
@@ -73,8 +73,8 @@ export function AppLayout() {
   return (
     <div className={cx('shell', collapsed && 'is-collapsed', drawerOpen && 'is-drawer-open')}>
       <aside className="sidebar" aria-label="Navegación principal">
-        <Link to={HOME_PATH} className="sidebar-brand" aria-label={`${APP_NAME}, ir al inicio`}><Brand compact={collapsed} /></Link>
-        <CourseSwitcher compact={collapsed} />
+        <Link to={homePathFor(user?.roles)} className="sidebar-brand" aria-label={`${APP_NAME}, ir al inicio`}><Brand compact={collapsed} /></Link>
+        {can('course.work') && <CourseSwitcher compact={collapsed} />}
         <nav className="nav">
           {sections.map(group => (
             <div key={group.label} className="nav-section">

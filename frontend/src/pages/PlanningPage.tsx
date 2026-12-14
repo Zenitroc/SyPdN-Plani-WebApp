@@ -32,7 +32,7 @@ export default function PlanningPage() {
           </Card>
         ) : (
           <Card><EmptyState mascot title="Este curso todavía no tiene planificación"
-            description={canEdit ? 'Pegá el enlace del documento o calendario con el plan de clases.' : 'El Gurú todavía no cargó el enlace al plan de clases.'}
+            description={canEdit ? 'Pegá el enlace del documento o calendario con el plan de clases.' : 'El equipo todavía no cargó el enlace al plan de clases.'}
             action={canEdit ? <Button icon="link" onClick={() => setEditing(true)}>Configurar enlace</Button> : undefined} /></Card>
         )}
       </Async>

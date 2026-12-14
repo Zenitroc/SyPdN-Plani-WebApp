@@ -65,3 +65,36 @@ function ensure_audit_schema(PDO $pdo): void
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
     $done = true;
 }
+
+/**
+ * Tickets: los reportes que envía el equipo docente (fallos, solicitudes, ideas) para que el
+ * administrador los gestione. Sin claves foráneas: conservan quién y qué curso eran aunque se borren.
+ */
+function ensure_tickets_schema(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) return;
+    $pdo->exec("CREATE TABLE IF NOT EXISTS tickets (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        user_id BIGINT UNSIGNED NULL,
+        user_name VARCHAR(190) NULL,
+        user_username VARCHAR(255) NULL,
+        user_email VARCHAR(190) NULL,
+        course_id BIGINT UNSIGNED NULL,
+        course_name VARCHAR(120) NULL,
+        type VARCHAR(16) NOT NULL DEFAULT 'otro',
+        area VARCHAR(80) NULL,
+        message TEXT NOT NULL,
+        link TEXT NULL,
+        image MEDIUMTEXT NULL,
+        status ENUM('ABIERTO','RESUELTO') NOT NULL DEFAULT 'ABIERTO',
+        resolved_at DATETIME NULL,
+        resolved_by BIGINT UNSIGNED NULL,
+        resolved_by_name VARCHAR(190) NULL,
+        PRIMARY KEY (id),
+        KEY ix_ticket_status (status, created_at),
+        KEY ix_ticket_user (user_id, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
+    $done = true;
+}

@@ -26,7 +26,7 @@ function register_course_color_routes() {
     auth_require();
 
     $me = current_user();
-    $isGuru = user_has_role($me, 'GURU');
+    $isGuru = user_has_role($me, 'GURU') || user_has_role($me, 'ADMIN');
     $scope = (isset($_GET['scope']) && $_GET['scope'] === 'all') ? 'all' : 'assigned';
     if ($scope === 'all' && !$isGuru) return json_error('Solo GURÚ puede ver todos', 403);
 

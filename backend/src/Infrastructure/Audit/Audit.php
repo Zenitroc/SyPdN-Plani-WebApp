@@ -50,7 +50,8 @@ const AUDIT_ROUTES = [
     '/api/reportes/resources/delete' => ['Novedades', 'Baja', 'Eliminó un recurso'],
     '/api/reportes/news/save' => ['Novedades', 'Edición', 'Guardó una novedad'],
     '/api/reportes/news/delete' => ['Novedades', 'Baja', 'Eliminó una novedad'],
-    '/api/reportes' => ['Reportes', 'Alta', 'Envió un reporte'],
+    '/api/reportes' => ['Tickets', 'Alta', 'Envió un reporte'],
+    '/api/admin/tickets/status' => ['Tickets', 'Edición', 'Cambió el estado de un ticket'],
     '/api/me/update' => ['Perfil', 'Edición', 'Editó su perfil'],
     '/api/me/password' => ['Perfil', 'Edición', 'Cambió su contraseña'],
 ];

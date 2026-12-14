@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Respaldos de la base de datos: solo Gurú. La lógica del volcado está en Infrastructure/Backup/Backup.php.
 function register_backup_routes(): void {
   route('GET', '/api/admin/backups', function (): void {
-    require_role(auth_user(), ['GURU']);
+    require_role(auth_user(), ROLES_ADMIN);
     json_ok([
       'backups' => backup_list(),
       'compressed' => function_exists('gzopen'),
@@ -13,7 +13,7 @@ function register_backup_routes(): void {
   });
 
   route('POST', '/api/admin/backups/create', function (): void {
-    require_role(auth_user(), ['GURU']);
+    require_role(auth_user(), ROLES_ADMIN);
     try {
       $backup = backup_create();
     } catch (Throwable $error) {
@@ -24,7 +24,7 @@ function register_backup_routes(): void {
   });
 
   route('GET', '/api/admin/backups/download', function (): void {
-    require_role(auth_user(), ['GURU']);
+    require_role(auth_user(), ROLES_ADMIN);
     $name = (string) ($_GET['name'] ?? '');
     $path = backup_path($name);
     if ($path === null) json_error('Respaldo no encontrado', 404);
@@ -49,7 +49,7 @@ function register_backup_routes(): void {
   });
 
   route('POST', '/api/admin/backups/delete', function (): void {
-    require_role(auth_user(), ['GURU']);
+    require_role(auth_user(), ROLES_ADMIN);
     $in = read_json();
     $name = (string) ($in['name'] ?? '');
     $path = backup_path($name);

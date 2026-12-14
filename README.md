@@ -5,7 +5,8 @@ Sistema de gestión de cursos: padrón de estudiantes, grupos, trabajos práctic
 ## Arquitectura
 
 - **Front:** SPA de cliente pesado en React + TypeScript + Vite (`frontend/`). Toda la interfaz corre en el navegador y solo habla con la API bajo `/api`.
-- **API:** PHP 8.2+ con PDO sobre MySQL/MariaDB (`backend/`), autenticación JWT y roles (GURU, SENIOR, SEMISENIOR, AYUDANTE; ver `backend/src/Middleware/Rbac.php`).
+- **API:** PHP 8.2+ con PDO sobre MySQL/MariaDB (`backend/`), autenticación JWT y roles (ADMIN, GURU, SENIOR, SEMISENIOR, AYUDANTE; ver `backend/src/Middleware/Rbac.php`).
+  - **Administración (ADMIN):** usuarios, cursos, respaldos, auditoría y tickets son solo del rol ADMIN; el Gurú conserva los cursos, novedades, recursos y el padrón global. Los reportes ya no salen por correo: se guardan como tickets (`tickets`, `Legacy/tickets.php`).
   - **Cursos cerrados:** un curso cerrado (Gurú o Senior) queda oculto y en solo lectura; la API rechaza con 423 cualquier modificación salvo del Gurú (`ensure_course_access`, `Middleware/CourseGuard.php`). El año del curso es opcional (`courses.year`).
   - **Auditoría:** todo pedido POST exitoso se registra en `audit_log` (`Infrastructure/Audit/Audit.php`); el Gurú la consulta en Usuarios > Auditoría.
   - **Respaldos:** volcado SQL comprimido guardado en `BACKUP_DIR` (por defecto `backend/storage/backups`, conservando los últimos `BACKUP_KEEP`, 30 por defecto). Conviene que `BACKUP_DIR` apunte a un volumen persistente.
@@ -73,7 +74,7 @@ Abrí `http://localhost:5173`.
 
 ### Prueba de humo de la API
 
-Recorre todos los endpoints dentro de un curso temporal que crea y borra al terminar. Necesita la API corriendo y un usuario GURU:
+Recorre todos los endpoints dentro de un curso temporal que crea y borra al terminar. Necesita la API corriendo y un usuario con los roles GURU y ADMIN:
 
 ```powershell
 $env:SMOKE_USER = 'guru'; $env:SMOKE_PASS = '...'; npm run test:api
