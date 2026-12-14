@@ -23,7 +23,6 @@ export const RELEASES: Release[] = [
     popupUntil: '2027-02-15',
     items: [
       { icon: 'shield', title: 'Nuevo rol: Administrador', text: 'Se encarga de los usuarios, los cursos, los respaldos, la auditoría y los tickets. El Gurú sigue con todos los cursos, las novedades, los recursos y el padrón de todos los estudiantes.' },
-      { icon: 'eye', title: 'Ver como otro rol (Administrador)', text: 'Desde el menú de tu cuenta, “Ver la plataforma como…” te deja mirar todo con los permisos de Gurú, Senior, SemiSenior o Ayudante. Es una vista previa de solo lectura: no se puede modificar nada hasta que salgas de ella.' },
       { icon: 'mail', title: 'Los reportes ahora son tickets', text: 'Al enviar un reporte queda registrado como ticket, con tu usuario, el tipo, la pantalla y el curso (opcionales), un enlace y una captura. En “Enviar reporte” ves el estado de los tuyos: pendiente o resuelto.' },
     ],
   },
