@@ -17,6 +17,8 @@ function course_closed_at(int $courseId): ?string {
  */
 function ensure_course_access(int $courseId, bool $allowWhenClosed = false): void {
   $u = auth_user();
+  // En "ver como" el administrador puede abrir cualquier curso (solo para mirar: no se permite escribir).
+  if (!empty($u['view_as'])) return;
   $isGuru = in_array('GURU', $u['roles'] ?? [], true);
   if (!$isGuru) {
     // Se consulta la asignación vigente y no la lista del token: así asignar o quitar

@@ -44,11 +44,21 @@ function auth_require(): void {
   }
   $roles = $rolesByUser[$userId];
 
+  // "Ver como": quien administra puede mirar la plataforma con los permisos de otro rol. Solo vale
+  // para el ADMIN real (el rol sale de la base, no del token) y el Router lo deja en solo lectura.
+  $viewAs = null;
+  $requested = strtoupper(trim((string)($_SERVER['HTTP_X_VIEW_AS'] ?? '')));
+  if ($requested !== '' && in_array('ADMIN', $roles, true) && $requested !== 'ADMIN' && array_key_exists($requested, KNOWN_ROLES)) {
+    $viewAs = $requested;
+    $roles = [$requested];
+  }
+
   // Guardar usuario en contexto global
   $GLOBALS['auth_user'] = [
     'id'         => $userId,
     'name'       => $payload['name'] ?? '',
     'roles'      => $roles,
+    'view_as'    => $viewAs,
     'course_ids' => $payload['course_ids'] ?? [],
   ];
   // espejo opcional por compat

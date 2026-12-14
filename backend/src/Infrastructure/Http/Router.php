@@ -30,6 +30,9 @@ final class Router
             if (!$public) {
                 auth_require();
                 if (!in_array($method, ['GET', 'HEAD'], true)) {
+                    if (!empty(auth_user()['view_as'])) {
+                        json_error('Estás viendo la plataforma como ' . auth_user()['view_as'] . ': es una vista previa de solo lectura. Salí de ella para modificar datos.', 423);
+                    }
                     audit_begin($method, $path);
                 }
             }

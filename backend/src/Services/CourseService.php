@@ -7,6 +7,8 @@ final class CourseService
 
     public function listFor(array $user, string $scope): array
     {
+        // En "ver como" el administrador no tiene cursos asignados: se le muestran todos.
+        if (!empty($user['view_as'])) return $this->courses->all();
         if ($scope === 'all') {
             require_role($user, ['GURU']);
             return $this->courses->all();

@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { CommandPalette } from '../components/CommandPalette';
+import { ViewAsBanner } from '../components/ViewAsBanner';
 import { ClosedCourseBanner } from '../components/ClosedCourseBanner';
 import { CourseSwitcher } from '../components/CourseSwitcher';
 import { ReleasePopup } from '../components/ReleaseNotes';
@@ -11,7 +12,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { fullName } from '../lib/format';
 import { NAV, PROFILE_PATH, homePathFor, navItemByPath } from '../lib/nav';
-import { roleLabel } from '../lib/permissions';
+import { ROLE_INFO, roleLabel } from '../lib/permissions';
 
 const COLLAPSED_KEY = 'spn_sidebar_collapsed';
 const APP_NAME = 'PolliWeb';
@@ -27,7 +28,7 @@ export function Brand({ compact }: { compact?: boolean }) {
 }
 
 export function AppLayout() {
-  const { user, logout, can } = useAuth();
+  const { user, logout, can, canViewAs, viewAs, setViewAs, realRoles } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
@@ -65,6 +66,16 @@ export function AppLayout() {
     <>
       <div className="menu-header"><strong>{displayName}</strong><small>{roleText}</small></div>
       <MenuItem icon="user" onClick={() => { close(); navigate(PROFILE_PATH); }}>Mi perfil</MenuItem>
+      {canViewAs && (
+        <>
+          <hr />
+          <p className="menu-label">Ver la plataforma como…</p>
+          {ROLE_INFO.filter(role => role.code !== 'ADMIN').map(role => (
+            <MenuItem key={role.code} icon={viewAs === role.code ? 'check' : 'eye'} onClick={() => { close(); setViewAs(role.code); navigate(homePathFor([role.code])); }}>{role.label}</MenuItem>
+          ))}
+          {viewAs && <MenuItem icon="x" onClick={() => { close(); setViewAs(null); navigate(homePathFor(realRoles)); }}>Salir de la vista previa</MenuItem>}
+        </>
+      )}
       <hr />
       <MenuItem icon="logout" tone="danger" onClick={() => { close(); logout(); }}>Cerrar sesión</MenuItem>
     </>
@@ -111,6 +122,7 @@ export function AppLayout() {
       <div className="drawer-scrim" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
 
       <div className="main">
+        <ViewAsBanner />
         <header className="topbar">
           <IconButton icon="menu" label="Abrir menú" className="topbar-menu" onClick={() => setDrawerOpen(true)} />
           <div className="crumbs">

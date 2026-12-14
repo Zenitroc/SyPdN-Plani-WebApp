@@ -29,6 +29,7 @@ function register_course_color_routes() {
     $isGuru = user_has_role($me, 'GURU') || user_has_role($me, 'ADMIN');
     $scope = (isset($_GET['scope']) && $_GET['scope'] === 'all') ? 'all' : 'assigned';
     if ($scope === 'all' && !$isGuru) return json_error('Solo GURÚ puede ver todos', 403);
+    if (!empty($me['view_as'])) $scope = 'all';
 
     if ($scope === 'all') {
       $stmt = $pdo->query("SELECT c.id AS course_id, COALESCE(c.color_hex, '') AS color_hex

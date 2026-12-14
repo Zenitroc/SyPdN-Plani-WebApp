@@ -11,10 +11,15 @@ export class ApiError extends Error {
   }
 }
 
+const VIEW_AS_KEY = 'spn_view_as';
+
 export const session = {
   get token(): string { return localStorage.getItem(TOKEN_KEY) || ''; },
   set token(value: string) { localStorage.setItem(TOKEN_KEY, value); },
-  clear() { localStorage.removeItem(TOKEN_KEY); },
+  clear() { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(VIEW_AS_KEY); },
+  /** Rol con el que el administrador está mirando la plataforma ("ver como"); vale solo en esta pestaña. */
+  get viewAs(): string { return sessionStorage.getItem(VIEW_AS_KEY) || ''; },
+  set viewAs(value: string) { if (value) sessionStorage.setItem(VIEW_AS_KEY, value); else sessionStorage.removeItem(VIEW_AS_KEY); },
 };
 
 type RequestOptions = {
@@ -30,6 +35,7 @@ type RequestOptions = {
 // La API responde mensajes técnicos en inglés para los casos de acceso; se traducen acá una sola vez.
 function friendlyMessage(status: number, raw: string): string {
   if (status === 401 && /token/i.test(raw)) return 'Tu sesión expiró. Volvé a ingresar.';
+  if (status === 423 && raw) return raw;
   if (status === 403 && /^forbidden \(course\)/i.test(raw)) return 'No tenés acceso a este curso.';
   if (status === 403 && /^forbidden/i.test(raw)) return 'Tu rol no permite realizar esta acción.';
   if (status === 404 && /^not found$/i.test(raw)) return 'El recurso solicitado no existe.';
@@ -40,6 +46,7 @@ function friendlyMessage(status: number, raw: string): string {
 export async function request<T = any>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers();
   if (session.token && !options.anonymous) headers.set('Authorization', `Bearer ${session.token}`);
+  if (session.viewAs && !options.anonymous) headers.set('X-View-As', session.viewAs);
   if (options.body !== undefined) headers.set('Content-Type', 'application/json');
 
   let response: Response;
@@ -74,7 +81,7 @@ export async function request<T = any>(path: string, options: RequestOptions = {
 export async function download(path: string, filename: string): Promise<void> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${session.token}` } });
+    response = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${session.token}`, ...(session.viewAs ? { 'X-View-As': session.viewAs } : {}) } });
   } catch {
     throw new ApiError('No se pudo conectar con el servidor. Revisá tu conexión.', 0);
   }

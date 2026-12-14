@@ -27,6 +27,14 @@ type AuthValue = {
   logout: () => void;
   refreshUser: () => Promise<void>;
   can: (capability: Capability) => boolean;
+  /** Solo el administrador: rol con el que está viendo la plataforma (vista previa de solo lectura), o null. */
+  viewAs: string | null;
+  /** Pasa a ver la plataforma como ese rol; null vuelve a la vista normal. */
+  setViewAs: (role: string | null) => void;
+  /** Puede usar "ver como" (es Administrador de verdad, aunque ahora esté mirando como otro rol). */
+  canViewAs: boolean;
+  /** Roles reales de la cuenta, sin la vista previa. */
+  realRoles: string[] | undefined;
   /** Lo informa el curso seleccionado: si está cerrado, `can` deja de ofrecer las acciones que modifican. */
   setCourseClosed: (closed: boolean) => void;
 };
@@ -42,9 +50,21 @@ export function takeSessionNotice(): string {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [realUser, setUser] = useState<User | null>(null);
+  const [viewAs, setViewAsState] = useState<string | null>(() => session.viewAs || null);
   const [booting, setBooting] = useState(Boolean(session.token));
   const [courseClosed, setCourseClosed] = useState(false);
+
+  const canViewAs = Boolean(realUser?.roles.includes('ADMIN'));
+  // Con "ver como" activo, toda la interfaz trabaja con los roles del rol elegido (la API hace lo mismo).
+  const activeView = canViewAs ? viewAs : null;
+  const user = useMemo(() => (realUser && activeView ? { ...realUser, roles: [activeView] } : realUser), [realUser, activeView]);
+
+  const setViewAs = useCallback((role: string | null) => {
+    session.viewAs = role ?? '';
+    setViewAsState(role);
+    clearCache(); // los datos cambian según el rol: se vuelve a pedir todo
+  }, []);
 
   const refreshUser = useCallback(async () => { setUser(await api.get<User>('/me')); }, []);
 
@@ -75,13 +95,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     session.clear();
+    setViewAsState(null);
     clearCache();
     setUser(null);
   }, []);
 
   const can = useCallback((capability: Capability) => hasCapability(user?.roles, capability, courseClosed), [user, courseClosed]);
 
-  const value = useMemo(() => ({ user, booting, login, logout, refreshUser, can, setCourseClosed }), [user, booting, login, logout, refreshUser, can]);
+  const value = useMemo(
+    () => ({ user, booting, login, logout, refreshUser, can, viewAs: activeView, setViewAs, canViewAs, realRoles: realUser?.roles, setCourseClosed }),
+    [user, realUser, booting, login, logout, refreshUser, can, activeView, setViewAs, canViewAs],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

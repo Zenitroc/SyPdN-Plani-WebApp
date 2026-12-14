@@ -32,7 +32,7 @@ if ($origins === '*' || ($origin !== '' && in_array($origin, array_map('trim', e
     header('Access-Control-Allow-Origin: ' . ($origins === '*' ? '*' : $origin));
 }
 header('Access-Control-Allow-Credentials: true');
-header('Access-Control-Allow-Headers: Authorization, Content-Type');
+header('Access-Control-Allow-Headers: Authorization, Content-Type, X-View-As');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Content-Type: application/json; charset=utf-8');
 if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
